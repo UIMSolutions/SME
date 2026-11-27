@@ -16,7 +16,10 @@ sap.ui.define([], function () {
 	const name = (e) => e.Name;
 	const enums = {
 		ProjectStatus: ["planned", "active", "onHold", "completed", "cancelled"],
-		MassnahmeStatus: ["open", "inProgress", "done", "cancelled"],
+		WorkStatus: ["open", "inProgress", "done", "cancelled"],
+		IdeaStatus: ["submitted", "evaluating", "accepted", "rejected", "implemented"],
+		SolutionStatus: ["draft", "approved", "inUse", "retired"],
+		BausteinKind: ["component", "service", "integration", "data", "process"],
 		Priority: ["low", "medium", "high"],
 		Role: ["viewer", "editor", "admin"]
 	};
@@ -26,6 +29,10 @@ sap.ui.define([], function () {
 			icon: "sap-icon://customer", group: "people",
 			label: (e) => e.FirstName + " " + e.LastName,
 			columns: ["LastName", "FirstName", "Email", "ReferatID", "ThemeIDs"],
+			related: [
+				{ set: "Projects", via: "ResponsibleID" }, { set: "Massnahmen", via: "ResponsibleID" },
+				{ set: "Arbeitspakete", via: "ResponsibleID" }, { set: "Ideen", via: "SubmitterID" }
+			],
 			fields: [
 				{ name: "FirstName", type: "text", required: true, max: 100 },
 				{ name: "LastName", type: "text", required: true, max: 100 },
@@ -38,7 +45,7 @@ sap.ui.define([], function () {
 		Themes: {
 			icon: "sap-icon://lightbulb", group: "people", label: name,
 			columns: ["Name", "rel:Experts", "Description"],
-			related: [{ set: "Experts", via: "ThemeIDs", inList: true }],
+			related: [{ set: "Experts", via: "ThemeIDs", inList: true }, { set: "Ideen", via: "ThemeIDs" }],
 			fields: [
 				{ name: "Name", type: "text", required: true, max: 200 },
 				{ name: "Description", type: "textarea", max: 4000 }
@@ -59,7 +66,7 @@ sap.ui.define([], function () {
 		Products: {
 			icon: "sap-icon://product", group: "products", label: name,
 			columns: ["Name", "Vendor", "Version", "ProductGroupID", "PlatformIDs"],
-			related: [{ set: "Usecases", via: "ProductIDs" }],
+			related: [{ set: "Usecases", via: "ProductIDs" }, { set: "Loesungsbausteine", via: "ProductIDs" }],
 			fields: [
 				{ name: "Name", type: "text", required: true, max: 200 },
 				{ name: "Vendor", type: "text", max: 200 },
@@ -90,7 +97,8 @@ sap.ui.define([], function () {
 		},
 		Usecases: {
 			icon: "sap-icon://process", group: "products", label: (e) => e.Title,
-			columns: ["Title", "Priority", "ProductIDs"],
+			columns: ["Title", "Priority", "ProductIDs", "rel:Massnahmen"],
+			related: [{ set: "Massnahmen", via: "UsecaseIDs", inList: true }, { set: "Loesungen", via: "UsecaseIDs" }],
 			fields: [
 				{ name: "Title", type: "text", required: true, max: 200 },
 				{ name: "Priority", type: "enum", values: enums.Priority, defaultValue: "medium" },
@@ -100,26 +108,84 @@ sap.ui.define([], function () {
 		},
 		Projects: {
 			icon: "sap-icon://capital-projects", group: "projects", label: name,
-			columns: ["Name", "Status", "StartDate", "EndDate", "ReferatID", "rel:Massnahmen"],
-			related: [{ set: "Massnahmen", via: "ProjectID", inList: true }],
+			columns: ["Name", "Status", "StartDate", "EndDate", "ResponsibleID", "MassnahmeIDs"],
 			fields: [
 				{ name: "Name", type: "text", required: true, max: 200 },
 				{ name: "Status", type: "enum", values: enums.ProjectStatus, defaultValue: "planned" },
 				{ name: "StartDate", type: "date" },
 				{ name: "EndDate", type: "date" },
+				{ name: "ResponsibleID", type: "ref", target: "Experts", required: true },
 				{ name: "ReferatID", type: "ref", target: "Referate" },
+				{ name: "MassnahmeIDs", type: "refs", target: "Massnahmen", required: true, exclusive: true },
 				{ name: "Description", type: "textarea", max: 4000 }
 			]
 		},
 		Massnahmen: {
 			icon: "sap-icon://activity-items", group: "projects", label: (e) => e.Title,
-			columns: ["Title", "Status", "Priority", "DueDate", "ProjectID"],
+			columns: ["Title", "Status", "Priority", "DueDate", "ResponsibleID", "rel:Projects"],
+			related: [{ set: "Projects", via: "MassnahmeIDs", inList: true }],
 			fields: [
 				{ name: "Title", type: "text", required: true, max: 200 },
-				{ name: "Status", type: "enum", values: enums.MassnahmeStatus, defaultValue: "open" },
+				{ name: "Status", type: "enum", values: enums.WorkStatus, defaultValue: "open" },
 				{ name: "Priority", type: "enum", values: enums.Priority, defaultValue: "medium" },
 				{ name: "DueDate", type: "date" },
-				{ name: "ProjectID", type: "ref", target: "Projects" },
+				{ name: "ResponsibleID", type: "ref", target: "Experts", required: true },
+				{ name: "ArbeitspaketIDs", type: "refs", target: "Arbeitspakete", required: true, exclusive: true },
+				{ name: "UsecaseIDs", type: "refs", target: "Usecases", required: true },
+				{ name: "Description", type: "textarea", max: 4000 }
+			]
+		},
+		Arbeitspakete: {
+			icon: "sap-icon://task", group: "projects", label: (e) => e.Title,
+			columns: ["Title", "Status", "DueDate", "EffortDays", "ResponsibleID", "rel:Massnahmen"],
+			related: [{ set: "Massnahmen", via: "ArbeitspaketIDs", inList: true }],
+			fields: [
+				{ name: "Title", type: "text", required: true, max: 200 },
+				{ name: "Status", type: "enum", values: enums.WorkStatus, defaultValue: "open" },
+				{ name: "StartDate", type: "date" },
+				{ name: "DueDate", type: "date" },
+				{ name: "EffortDays", type: "number", min: 0, defaultValue: 0 },
+				{ name: "ResponsibleID", type: "ref", target: "Experts", required: true },
+				{ name: "Description", type: "textarea", max: 4000 }
+			]
+		},
+		Ideen: {
+			icon: "sap-icon://lightbulb", group: "innovation", label: (e) => e.Title,
+			columns: ["Title", "Status", "Priority", "SubmitterID", "ThemeIDs"],
+			related: [{ set: "Loesungen", via: "IdeeIDs", inList: false }],
+			fields: [
+				{ name: "Title", type: "text", required: true, max: 200 },
+				{ name: "Status", type: "enum", values: enums.IdeaStatus, defaultValue: "submitted" },
+				{ name: "Priority", type: "enum", values: enums.Priority, defaultValue: "medium" },
+				{ name: "SubmitterID", type: "ref", target: "Experts" },
+				{ name: "ThemeIDs", type: "refs", target: "Themes" },
+				{ name: "Benefit", type: "textarea", max: 2000 },
+				{ name: "Description", type: "textarea", max: 4000 }
+			]
+		},
+		Loesungen: {
+			icon: "sap-icon://puzzle", group: "innovation", label: name,
+			columns: ["Name", "Status", "ResponsibleID", "BausteinIDs", "IdeeIDs"],
+			fields: [
+				{ name: "Name", type: "text", required: true, max: 200 },
+				{ name: "Status", type: "enum", values: enums.SolutionStatus, defaultValue: "draft" },
+				{ name: "ResponsibleID", type: "ref", target: "Experts" },
+				{ name: "BausteinIDs", type: "refs", target: "Loesungsbausteine", required: true },
+				{ name: "IdeeIDs", type: "refs", target: "Ideen" },
+				{ name: "UsecaseIDs", type: "refs", target: "Usecases" },
+				{ name: "Description", type: "textarea", max: 4000 }
+			]
+		},
+		Loesungsbausteine: {
+			icon: "sap-icon://tools-opportunity", group: "innovation", label: name,
+			columns: ["Name", "Kind", "Version", "ProductIDs", "rel:Loesungen"],
+			related: [{ set: "Loesungen", via: "BausteinIDs", inList: true }],
+			fields: [
+				{ name: "Name", type: "text", required: true, max: 200 },
+				{ name: "Kind", type: "enum", values: enums.BausteinKind, defaultValue: "component" },
+				{ name: "Version", type: "text", max: 50 },
+				{ name: "ResponsibleID", type: "ref", target: "Experts" },
+				{ name: "ProductIDs", type: "refs", target: "Products" },
 				{ name: "Description", type: "textarea", max: 4000 }
 			]
 		},
@@ -140,13 +206,22 @@ sap.ui.define([], function () {
 	const groups = [
 		{ id: "people", sets: ["Experts", "Themes", "Referate"] },
 		{ id: "products", sets: ["Products", "ProductGroups", "Platforms", "Usecases"] },
-		{ id: "projects", sets: ["Projects", "Massnahmen"] },
+		{ id: "projects", sets: ["Projects", "Massnahmen", "Arbeitspakete"] },
+		{ id: "innovation", sets: ["Ideen", "Loesungen", "Loesungsbausteine"] },
 		{ id: "admin", sets: ["Users"] }
+	];
+
+	/** Pages that are not entity lists (start page tiles, help topics). */
+	const pages = [
+		{ route: "dashboard", icon: "sap-icon://business-objects-experience" },
+		{ route: "analysis", icon: "sap-icon://horizontal-bar-chart" },
+		{ route: "transfer", icon: "sap-icon://upload-to-cloud", minRole: "viewer" }
 	];
 
 	return {
 		sets,
 		groups,
+		pages,
 		enums,
 		get(setName) { return sets[setName] || null; },
 		field(setName, fieldName) { return (sets[setName].fields.find((f) => f.name === fieldName)) || null; },
@@ -169,7 +244,7 @@ sap.ui.define([], function () {
 			const esc = (x) => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 			let html = "<p>" + esc(text("help_" + setName)) + "</p>";
 			const req = s.fields.filter((f) => f.required).map((f) => {
-				const many = f.type === "refs" ? " (" + esc(text("oneOrMore")) + ")" : "";
+				const many = f.type === "refs" ? " (" + esc(text(f.exclusive ? "oneOrMoreExclusive" : "oneOrMore")) + ")" : "";
 				return "<li>" + esc(text("f_" + f.name)) + many + "</li>";
 			});
 			if (req.length) html += "<p><strong>" + esc(text("helpRequired")) + "</strong></p><ul>" + req.join("") + "</ul>";
@@ -199,6 +274,7 @@ sap.ui.define([], function () {
 					return;
 				}
 				if ((f.type === "date" || f.type === "ref") && !v) v = null;
+				if (f.type === "number") v = v === "" || v === null || v === undefined ? 0 : parseInt(v, 10);
 				if (f.type === "refs") v = Array.isArray(v) ? v : [];
 				if (v !== undefined) out[f.name] = v;
 			});

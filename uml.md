@@ -1,6 +1,6 @@
 # SME – UML-Modell
 
-Diagramme in Mermaid (GitHub, GitLab und VS Code rendern sie direkt). Stand: Version 1.1 (Festplattenspeicher mit fsync, umgekehrte Beziehungen, globale Suche, Hilfe).
+Diagramme in Mermaid (GitHub, GitLab und VS Code rendern sie direkt). Stand: Version 1.2 (Projekthierarchie mit Arbeitspaketen und Verantwortlichen, Ideen/Lösungen/Lösungsbausteine, Dashboard, Analysen, Datenexport und -import).
 
 ## 1. Komponentendiagramm (Einsatz auf SAP BTP)
 
@@ -32,15 +32,21 @@ flowchart TB
         AC[AuthController<br/>/odata/auth/*]
         OC[ODataController<br/>/odata/v4/sme]
         HC[HealthController]
+        ANC[AnalyticsController<br/>/odata/analytics/*]
+        DTC[DataTransferController<br/>/odata/data/*]
     end
     subgraph ports_in["ports/usecases"]
         EUC["EntityUseCases!T"]
         AUC[AuthUseCases]
         SUC[SearchUseCases]
+        ANU[AnalyticsUseCases]
+        DTU[DataTransferUseCases]
     end
     subgraph application
         ES["EntityService!T"]
         SS[SearchService]
+        ANS[AnalyticsService]
+        DTS[DataTransferService]
         AS[AuthService]
         RI[ReferenceIntegrity]
         AP[AccessPolicy]
@@ -70,6 +76,11 @@ flowchart TB
     AUC -.realisiert.- AS
     SUC -.realisiert.- SS
     SS --> EUC
+    ANC --> ANU
+    DTC --> DTU
+    ANU -.realisiert.- ANS
+    DTU -.realisiert.- DTS
+    ANS & DTS --> EUC
     ES --> RI & AP & VAL & REPO & SVC
     AS --> AP & VAL & REPO & SVC & STO
     VAL --> ENT --> ANN
@@ -90,56 +101,39 @@ erDiagram
     USECASE }o--|{ PRODUCT : "benötigt (1..n)"
     PRODUCT }o--|| PRODUCTGROUP : "ist Teil von (genau 1)"
     PRODUCT }o--|{ PLATFORM : "läuft auf (1..n)"
+    PROJECT ||--|{ MASSNAHME : "hat (1..n, exklusiv)"
+    MASSNAHME ||--|{ ARBEITSPAKET : "hat (1..n, exklusiv)"
+    MASSNAHME }o--|{ USECASE : "umfasst (1..n)"
+    PROJECT }o--|| EXPERT : "verantwortlich (genau 1)"
+    MASSNAHME }o--|| EXPERT : "verantwortlich (genau 1)"
+    ARBEITSPAKET }o--|| EXPERT : "verantwortlich (genau 1)"
     PROJECT }o--o| REFERAT : "verantwortet von (0..1)"
-    MASSNAHME }o--o| PROJECT : "gehört zu (0..1)"
+    IDEE }o--o| EXPERT : "eingereicht von (0..1)"
+    IDEE }o--o{ THEME : "betrifft (0..n)"
+    LOESUNG }o--|{ LOESUNGSBAUSTEIN : "besteht aus (1..n)"
+    LOESUNG }o--o{ IDEE : "geht hervor aus (0..n)"
+    LOESUNG }o--o{ USECASE : "deckt ab (0..n)"
+    LOESUNGSBAUSTEIN }o--o{ PRODUCT : "baut auf (0..n)"
 
     EXPERT {
         string ID PK
         string FirstName
         string LastName
         string Email
-        string Phone
         string ReferatID FK
         string_list ThemeIDs FK
-    }
-    THEME {
-        string ID PK
-        string Name UK
-        string Description
-    }
-    REFERAT {
-        string ID PK
-        string Code UK
-        string Name
-        string Head
-        string Description
     }
     PRODUCT {
         string ID PK
         string Name UK
-        string Vendor
-        string Version
         string ProductGroupID FK
         string_list PlatformIDs FK
-        string Description
-    }
-    PRODUCTGROUP {
-        string ID PK
-                   string Name UK
-                   string Description
-    }
-    PLATFORM {
-        string ID PK
-               string Name UK
-               string Vendor
-               string Description
     }
     USECASE {
         string ID PK
         string Title UK
         enum Priority
         string_list ProductIDs FK
-        string Description
     }
     PROJECT {
         string ID PK
@@ -147,30 +141,65 @@ erDiagram
         enum Status
         date StartDate
         date EndDate
+        string ResponsibleID FK
         string ReferatID FK
+        string_list MassnahmeIDs FK
     }
     MASSNAHME {
         string ID PK
-                string Title
-                enum Status
-                enum Priority
-                date DueDate
-                string ProjectID FK
+        string Title
+        enum Status
+        enum Priority
+        date DueDate
+        string ResponsibleID FK
+        string_list ArbeitspaketIDs FK
+        string_list UsecaseIDs FK
     }
-    USER {
+    ARBEITSPAKET {
         string ID PK
-           string Username UK
-           string DisplayName
-           enum Role
-           bool Active
-           string PasswordHash
+        string Title
+        enum Status
+        date StartDate
+        date DueDate
+        int EffortDays
+        string ResponsibleID FK
+    }
+    IDEE {
+        string ID PK
+        string Title UK
+        string Benefit
+        enum Status
+        enum Priority
+        string SubmitterID FK
+        string_list ThemeIDs FK
+    }
+    LOESUNG {
+        string ID PK
+        string Name UK
+        enum Status
+        string ResponsibleID FK
+        string_list BausteinIDs FK
+        string_list IdeeIDs FK
+        string_list UsecaseIDs FK
+    }
+    LOESUNGSBAUSTEIN {
+        string ID PK
+        string Name UK
+        enum Kind
+        string Version
+        string ResponsibleID FK
+        string_list ProductIDs FK
     }
 ```
+
+Nicht gezeigt: THEME, REFERAT, PRODUCTGROUP, PLATFORM (je Name/Beschreibung) und USER (Benutzername, Rolle,
+Kennwort-Hash). „Exklusiv“ = `@Exclusive`: der Eintrag darf nur in der Liste **eines** übergeordneten Eintrags stehen
+(Komposition 1:n, gespeichert als ID-Liste am übergeordneten Eintrag).
 
 Alle Entitäten tragen zusätzlich `CreatedAt`, `ModifiedAt`, `ModifiedBy` (Mixin `EntityBase`).
 
 **Umgekehrte Navigation** (aus `@Ref` abgeleitet, nicht gespeichert): `ProductGroup → Products`, `Platform → Products`,
-`Product → Usecases`, `Theme → Experts`, `Referat → Experts`, `Referat → Projects`, `Project → Massnahmen` – im `$metadata`
+`Product → Usecases`, `Theme → Experts`, `Referat → Experts`, `Referat → Projects`, `Massnahme → Projects`, `Arbeitspaket → Massnahmen`, `Usecase → Massnahmen`, `Expert → Projects/Massnahmen/Arbeitspakete/Ideen`, `Loesungsbaustein → Loesungen` u. a. – im `$metadata`
 als `NavigationProperty Name="<Set>" Type="Collection(SME.<Type>)"`, abgefragt über `<Set>('<id>')/<Navigation>`.
 n:m-Beziehungen werden als ID-Listen am führenden Ende gespeichert (`Expert.ThemeIDs`, `Usecase.ProductIDs`,
 `Product.PlatformIDs`).
@@ -440,6 +469,56 @@ sequenceDiagram
     OC-->>LC: Produkte der Gruppe → Abschnitt „Produkte (2)“ im Dialog
 ```
 
+## 7c. Sequenz – Import (zweiphasig, alles oder nichts)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Bearbeiter
+    participant TV as Transfer.controller
+    participant DC as DataTransferController
+    participant DS as DataTransferService
+    participant ES as EntityService!T (je Bereich)
+
+    U->>TV: Datei wählen, „Prüfen“
+    TV->>DC: POST /odata/data/import/Arbeitspakete?dryRun=true (text/csv)
+    DC->>DC: parseCsv → csvToOData!T → applyOData (Typfehler je Zeile ins Protokoll)
+    DC->>DS: importData(Principal, CatalogData, dryRun=true)
+    DS->>DS: fehlende IDs vergeben, pending = alle IDs der Datei je Bereich
+    loop alle Bereiche in Abhängigkeitsreihenfolge, alle Zeilen
+        DS->>ES: verify(Zeile, pending) – Regeln, Eindeutigkeit, Exklusivität, Verweise
+    end
+    DS-->>TV: ImportReport (anlegen/ändern/Fehler je Zeile)
+    U->>TV: „Importieren“ (bestätigt)
+    TV->>DC: POST …?dryRun=false
+    DC->>DS: importData(…, dryRun=false)
+    alt eine Zeile fehlerhaft
+        DS-->>DC: Protokoll, nichts geschrieben → HTTP 422
+    else alle gültig
+        loop Abhängigkeitsreihenfolge
+            DS->>ES: upsert(Zeile) → Festplatte (fsync)
+        end
+        DS-->>DC: applied = true → HTTP 200
+    end
+```
+
+## 7d. Dashboard – Hochrechnung des Aufwands
+
+```mermaid
+flowchart LR
+    AP1[Arbeitspaket<br/>15 PT erledigt] --> M1[Maßnahme]
+    AP2[Arbeitspaket<br/>40 PT in Bearbeitung] --> M1
+    AP3[Arbeitspaket<br/>10 PT offen] --> M1
+    AP4[Arbeitspaket<br/>20 PT offen] --> M2[Maßnahme]
+    M1 --> P[Projekt<br/>85 PT gesamt, 15 PT erledigt<br/>Fortschritt 17 %]
+    M2 --> P
+```
+
+`AnalyticsService` berechnet bei jedem Aufruf aus dem aktuellen Bestand: Fortschritt = erledigter Aufwand / Gesamtaufwand
+der Arbeitspakete (ohne Aufwandsangaben: Anteil erledigter Pakete), Überfälligkeit = Fälligkeit < heute und nicht
+erledigt/abgebrochen, Auslastung = offener Aufwand der verantworteten Arbeitspakete, Datenbefunde = Regeln wie
+„Arbeitspaket ohne Maßnahme“.
+
 ## 8. Sequenz – SAP BTP (XSUAA über Approuter)
 
 ```mermaid
@@ -491,7 +570,7 @@ stateDiagram-v2
         planned --> cancelled
         active --> cancelled
     }
-    state Maßnahme {
+    state "Maßnahme / Arbeitspaket" as MA {
         [*] --> open
         open --> inProgress
         inProgress --> done
@@ -507,13 +586,18 @@ Die Übergänge sind fachlich empfohlen; das Backend erzwingt derzeit nur gülti
 ```mermaid
 flowchart LR
     C[Component.js] --> S[model/session.js<br/>JWT, Refresh, 401]
-    C --> R[Router: login · home · manage/:entity?id,q · search?q · help?topic]
+    C --> R[Router: login · home · manage/:entity?id,q · search?q · help?topic<br/>dashboard · analysis?tab · transfer]
     R --> LV[Login.view] --> LC[Login.controller]
     R --> HV[Home.view<br/>Kacheln + $count] --> HC[Home.controller]
     R --> TV[List.view] --> TC[List.controller<br/>Tabelle + Dialog generisch,<br/>verknüpfte Einträge, Kurzhilfe]
     R --> SV[Search.view] --> SC[Search.controller<br/>Search Query, gruppiert]
     R --> PV[Help.view] --> PC[Help.controller<br/>Themen + je Entität, filterbar]
+    R --> DV[Dashboard.view] --> DCo[Dashboard.controller<br/>Kennzahlen, Balkenkarten]
+    R --> AV2[Analysis.view] --> ACo[Analysis.controller<br/>Tabellen je Reiter, CSV]
+    R --> XV[Transfer.view] --> XCo[Transfer.controller<br/>Export, Prüfen, Import]
+    ACo & XCo --> DL[model/download.js<br/>CSV, Datei speichern]
+    ACo --> DCo
     TC & PC --> E[model/entities.js<br/>Felder, Spalten, Lookups,<br/>related, helpHtml]
     AV[App.view<br/>ShellBar: Suche, Hilfe, Benutzer-Menü] --> AC[App.controller<br/>Abmelden, Kennwort ändern]
-    LC & HC & TC & SC & AC --> B[BaseController.api] --> S
+    LC & HC & TC & SC & AC & DCo & XCo --> B[BaseController.api / session.request] --> S
 ```

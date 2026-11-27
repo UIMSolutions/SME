@@ -307,6 +307,8 @@ sap.ui.define([
 						selectedKeys: "{" + path + "}", editable, width: "100%", showSelectAll: true,
 						items: { path: "list>/lookups/" + f.target + "/items", template: new Item({ key: "{list>key}", text: "{list>text}" }), templateShareable: false }
 					});
+				case "number":
+					return new Input({ value: "{" + path + "}", type: "Number", editable, width: "8rem" });
 				case "password":
 					return new Input({ value: "{" + path + "}", type: "Password", editable,
 						placeholder: isNew ? "" : this.text("passwordUnchanged") });

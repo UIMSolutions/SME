@@ -1,8 +1,9 @@
 sap.ui.define([
 	"uim/sme/model/formatter",
 	"uim/sme/model/entities",
-	"uim/sme/model/session"
-], function (formatter, entities, Session) {
+	"uim/sme/model/session",
+	"uim/sme/model/download"
+], function (formatter, entities, Session, download) {
 	"use strict";
 
 	QUnit.module("formatter");
@@ -50,6 +51,18 @@ sap.ui.define([
 		assert.notOk("Password" in patch);
 	});
 
+	QUnit.test("project hierarchy and responsibles", function (assert) {
+		assert.ok(entities.field("Projects", "MassnahmeIDs").required && entities.field("Projects", "MassnahmeIDs").exclusive);
+		assert.ok(entities.field("Massnahmen", "ArbeitspaketIDs").required && entities.field("Massnahmen", "ArbeitspaketIDs").exclusive);
+		assert.ok(entities.field("Massnahmen", "UsecaseIDs").required, "a measure covers one or more use cases");
+		["Projects", "Massnahmen", "Arbeitspakete"].forEach((s) =>
+			assert.ok(entities.field(s, "ResponsibleID").required, s + " has a responsible"));
+		assert.ok(entities.field("Loesungen", "BausteinIDs").required, "a solution has building blocks");
+		const body = entities.payload("Arbeitspakete", { Title: "x", EffortDays: "12", ResponsibleID: "e" }, true);
+		assert.strictEqual(body.EffortDays, 12, "numbers are sent as integers");
+		assert.strictEqual(entities.payload("Arbeitspakete", { Title: "x", EffortDays: "" }, true).EffortDays, 0);
+	});
+
 	QUnit.test("related entries (inverse relations)", function (assert) {
 		assert.ok(entities.lookupsFor("ProductGroups").includes("Products"), "a product group loads its products");
 		const products = [
@@ -69,6 +82,13 @@ sap.ui.define([
 		assert.ok(html.includes("f_PlatformIDs (oneOrMore)"), "cardinality 1..n is explained");
 		assert.ok(html.includes("helpReferencing(set_Usecases)"), "inverse relation is listed");
 		assert.notOk(entities.helpHtml("Themes", () => "<b>").includes("<b>"), "texts are escaped");
+	});
+
+	QUnit.test("CSV download escapes cells", function (assert) {
+		const csv = download.toCsv(["A", "B"], [["x;y", 'say "hi"'], ["=SUM(1)", 3]]);
+		assert.ok(csv.startsWith("\uFEFFA;B\r\n"));
+		assert.ok(csv.includes('"x;y";"say ""hi"""'));
+		assert.ok(csv.includes("'=SUM(1);3"), "formulas are neutralised");
 	});
 
 	// ---- session ----

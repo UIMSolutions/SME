@@ -71,19 +71,65 @@ unittest
     assertNotThrown(c.products.remove(editor, p.id));
     assertThrown!NotFoundException(c.products.get(viewer, p.id));
 
-    // projects and measures
+    // projects -> measures -> work packages, each with a responsible expert
+    Usecase u3;
+    u3.title = "Berichte";
+    u3.productIds = [p.id];
+    assertThrown!ValidationException(c.usecases.create(editor, u3)); // product was deleted above
+    Product p2;
+    p2.name = "MariaDB";
+    p2.productGroupId = g.id;
+    p2.platformIds = [pl.id];
+    p2 = c.products.create(editor, p2);
+    u3.productIds = [p2.id];
+    u3 = c.usecases.create(editor, u3);
+
+    Arbeitspaket a;
+    a.title = "Lasttest";
+    a.effortDays = 5;
+    assertThrown!ValidationException(c.arbeitspakete.create(editor, a)); // responsible missing
+    a.responsibleId = e.id;
+    a.effortDays = -1;
+    assertThrown!ValidationException(c.arbeitspakete.create(editor, a));
+    a.effortDays = 5;
+    a = c.arbeitspakete.create(editor, a);
+
+    Massnahme m;
+    m.title = "Plattform";
+    m.responsibleId = e.id;
+    m.usecaseIds = [u3.id];
+    assertThrown!ValidationException(c.massnahmen.create(editor, m)); // needs >= 1 work package
+    m.arbeitspaketIds = [a.id];
+    m.usecaseIds = null;
+    assertThrown!ValidationException(c.massnahmen.create(editor, m)); // needs >= 1 use case
+    m.usecaseIds = [u3.id];
+    m = c.massnahmen.create(editor, m);
+    Massnahme m2 = m;
+    m2.id = null;
+    m2.title = "Zweite";
+    assertThrown!ConflictException(c.massnahmen.create(editor, m2)); // work package already belongs to m
+
     Project pr;
     pr.name = "Migration";
+    pr.responsibleId = e.id;
     pr.startDate = "2026-01-01";
     pr.endDate = "2025-01-01";
+    pr.massnahmeIds = [m.id];
     assertThrown!ValidationException(c.projects.create(editor, pr));
     pr.endDate = "";
+    pr.massnahmeIds = null;
+    assertThrown!ValidationException(c.projects.create(editor, pr)); // needs >= 1 measure
+    pr.massnahmeIds = [m.id];
     pr = c.projects.create(editor, pr);
-    Massnahme m;
-    m.title = "Lasttest";
-    m.projectId = pr.id;
-    c.massnahmen.create(editor, m);
-    assertThrown!ConflictException(c.projects.remove(editor, pr.id));
+    Project pr2 = pr;
+    pr2.id = null;
+    pr2.name = "Andere";
+    assertThrown!ConflictException(c.projects.create(editor, pr2)); // measure already belongs to pr
+    assertThrown!ConflictException(c.massnahmen.remove(editor, m.id)); // still part of the project
+    assertThrown!ConflictException(c.experts.remove(editor, e.id));    // still responsible
+    c.projects.remove(editor, pr.id);
+    c.massnahmen.remove(editor, m.id);
+    assertNotThrown(c.arbeitspakete.remove(editor, a.id));
 }
 
 unittest
@@ -93,6 +139,8 @@ unittest
     auto who = Principal("v", "viewer", Role.viewer);
     assert(f.app.catalog.usecases.list(who).length == 3);
     assert(f.app.catalog.products.list(who).length == 5);
+    assert(f.app.catalog.projects.list(who).length == 2);
+    assert(f.app.catalog.loesungen.list(who).length == 1);
 }
 
 /// Global search over the demo data.

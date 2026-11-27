@@ -15,6 +15,13 @@ sap.ui.define([
 			await this.getOwnerComponent().ready;
 			if (!this.getSession().isAuthenticated()) return;
 			const isAdmin = this.getSession().getModel().getProperty("/isAdmin");
+			const insights = {
+				id: "insights", title: this.text("group_insights"), visible: true,
+				tiles: entities.pages.map((p) => ({
+					route: p.route, title: this.text("page_" + p.route), subtitle: this.text("pageSub_" + p.route),
+					icon: p.icon, count: ""
+				}))
+			};
 			const groups = entities.groups.map((g) => ({
 				id: g.id,
 				title: this.text("group_" + g.id),
@@ -28,9 +35,10 @@ sap.ui.define([
 				}))
 			}));
 			const model = this.getView().getModel("home");
-			model.setProperty("/groups", groups);
+			model.setProperty("/groups", [insights].concat(groups));
 			// counts in parallel; a failing count just stays empty
-			groups.forEach((g, gi) => g.tiles.forEach(async (t, ti) => {
+			groups.forEach((g, i) => g.tiles.forEach(async (t, ti) => {
+				const gi = i + 1; // after the insights group
 				try {
 					const r = await this.api("GET", t.set + "?$top=0&$count=true", null, true);
 					model.setProperty(`/groups/${gi}/tiles/${ti}/count`, String(r["@odata.count"]));
@@ -46,8 +54,9 @@ sap.ui.define([
 		},
 
 		onTile(e) {
-			const set = e.getSource().getBindingContext("home").getProperty("set");
-			this.getRouter().navTo("list", { entity: set });
+			const ctx = e.getSource().getBindingContext("home");
+			if (ctx.getProperty("route")) this.getRouter().navTo(ctx.getProperty("route"));
+			else this.getRouter().navTo("list", { entity: ctx.getProperty("set") });
 		}
 	});
 });

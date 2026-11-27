@@ -13,8 +13,12 @@ sap.ui.define([
 		{ id: "overview", icon: "sap-icon://hint" },
 		{ id: "navigation", icon: "sap-icon://navigation-right-arrow" },
 		{ id: "editing", icon: "sap-icon://edit" },
+		{ id: "hierarchy", icon: "sap-icon://org-chart" },
 		{ id: "search", icon: "sap-icon://search" },
 		{ id: "rules", icon: "sap-icon://validate" },
+		{ id: "dashboard", icon: "sap-icon://business-objects-experience" },
+		{ id: "analysis", icon: "sap-icon://horizontal-bar-chart" },
+		{ id: "transfer", icon: "sap-icon://upload-to-cloud" },
 		{ id: "roles", icon: "sap-icon://role" },
 		{ id: "session", icon: "sap-icon://locked" }
 	];

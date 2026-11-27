@@ -24,6 +24,7 @@
         <Property Name="Name" Type="Edm.String" Nullable="false" MaxLength="200"/>
         <Property Name="Description" Type="Edm.String" MaxLength="4000"/>
         <NavigationProperty Name="Experts" Type="Collection(SME.Expert)"/>
+        <NavigationProperty Name="Ideen" Type="Collection(SME.Idee)"/>
       </EntityType>
       <EntityType Name="Platform">
         <Key><PropertyRef Name="ID"/></Key>
@@ -59,6 +60,7 @@
         <Property Name="ProductGroupID" Type="Edm.String" Nullable="false"/>
         <Property Name="PlatformIDs" Type="Collection(Edm.String)"/>
         <NavigationProperty Name="Usecases" Type="Collection(SME.Usecase)"/>
+        <NavigationProperty Name="Loesungsbausteine" Type="Collection(SME.Loesungsbaustein)"/>
       </EntityType>
       <EntityType Name="Expert">
         <Key><PropertyRef Name="ID"/></Key>
@@ -72,19 +74,39 @@
         <Property Name="Phone" Type="Edm.String" MaxLength="50"/>
         <Property Name="ReferatID" Type="Edm.String"/>
         <Property Name="ThemeIDs" Type="Collection(Edm.String)"/>
+        <NavigationProperty Name="Arbeitspakete" Type="Collection(SME.Arbeitspaket)"/>
+        <NavigationProperty Name="Massnahmen" Type="Collection(SME.Massnahme)"/>
+        <NavigationProperty Name="Projects" Type="Collection(SME.Project)"/>
+        <NavigationProperty Name="Ideen" Type="Collection(SME.Idee)"/>
+        <NavigationProperty Name="Loesungsbausteine" Type="Collection(SME.Loesungsbaustein)"/>
+        <NavigationProperty Name="Loesungen" Type="Collection(SME.Loesung)"/>
       </EntityType>
-      <EntityType Name="Project">
+      <EntityType Name="Usecase">
         <Key><PropertyRef Name="ID"/></Key>
         <Property Name="ID" Type="Edm.String" Nullable="false"/>
         <Property Name="CreatedAt" Type="Edm.DateTimeOffset" Precision="0"/>
         <Property Name="ModifiedAt" Type="Edm.DateTimeOffset" Precision="0"/>
         <Property Name="ModifiedBy" Type="Edm.String"/>
-        <Property Name="Name" Type="Edm.String" Nullable="false" MaxLength="200"/>
+        <Property Name="Title" Type="Edm.String" Nullable="false" MaxLength="200"/>
+        <Property Name="Description" Type="Edm.String" MaxLength="4000"/>
+        <Property Name="Priority" Type="Edm.String"/>
+        <Property Name="ProductIDs" Type="Collection(Edm.String)"/>
+        <NavigationProperty Name="Massnahmen" Type="Collection(SME.Massnahme)"/>
+        <NavigationProperty Name="Loesungen" Type="Collection(SME.Loesung)"/>
+      </EntityType>
+      <EntityType Name="Arbeitspaket">
+        <Key><PropertyRef Name="ID"/></Key>
+        <Property Name="ID" Type="Edm.String" Nullable="false"/>
+        <Property Name="CreatedAt" Type="Edm.DateTimeOffset" Precision="0"/>
+        <Property Name="ModifiedAt" Type="Edm.DateTimeOffset" Precision="0"/>
+        <Property Name="ModifiedBy" Type="Edm.String"/>
+        <Property Name="Title" Type="Edm.String" Nullable="false" MaxLength="200"/>
         <Property Name="Description" Type="Edm.String" MaxLength="4000"/>
         <Property Name="Status" Type="Edm.String"/>
         <Property Name="StartDate" Type="Edm.Date"/>
-        <Property Name="EndDate" Type="Edm.Date"/>
-        <Property Name="ReferatID" Type="Edm.String"/>
+        <Property Name="DueDate" Type="Edm.Date"/>
+        <Property Name="EffortDays" Type="Edm.Int32"/>
+        <Property Name="ResponsibleID" Type="Edm.String" Nullable="false"/>
         <NavigationProperty Name="Massnahmen" Type="Collection(SME.Massnahme)"/>
       </EntityType>
       <EntityType Name="Massnahme">
@@ -98,9 +120,27 @@
         <Property Name="Status" Type="Edm.String"/>
         <Property Name="Priority" Type="Edm.String"/>
         <Property Name="DueDate" Type="Edm.Date"/>
-        <Property Name="ProjectID" Type="Edm.String"/>
+        <Property Name="ResponsibleID" Type="Edm.String" Nullable="false"/>
+        <Property Name="ArbeitspaketIDs" Type="Collection(Edm.String)"/>
+        <Property Name="UsecaseIDs" Type="Collection(Edm.String)"/>
+        <NavigationProperty Name="Projects" Type="Collection(SME.Project)"/>
       </EntityType>
-      <EntityType Name="Usecase">
+      <EntityType Name="Project">
+        <Key><PropertyRef Name="ID"/></Key>
+        <Property Name="ID" Type="Edm.String" Nullable="false"/>
+        <Property Name="CreatedAt" Type="Edm.DateTimeOffset" Precision="0"/>
+        <Property Name="ModifiedAt" Type="Edm.DateTimeOffset" Precision="0"/>
+        <Property Name="ModifiedBy" Type="Edm.String"/>
+        <Property Name="Name" Type="Edm.String" Nullable="false" MaxLength="200"/>
+        <Property Name="Description" Type="Edm.String" MaxLength="4000"/>
+        <Property Name="Status" Type="Edm.String"/>
+        <Property Name="StartDate" Type="Edm.Date"/>
+        <Property Name="EndDate" Type="Edm.Date"/>
+        <Property Name="ResponsibleID" Type="Edm.String" Nullable="false"/>
+        <Property Name="ReferatID" Type="Edm.String"/>
+        <Property Name="MassnahmeIDs" Type="Collection(Edm.String)"/>
+      </EntityType>
+      <EntityType Name="Idee">
         <Key><PropertyRef Name="ID"/></Key>
         <Property Name="ID" Type="Edm.String" Nullable="false"/>
         <Property Name="CreatedAt" Type="Edm.DateTimeOffset" Precision="0"/>
@@ -108,8 +148,40 @@
         <Property Name="ModifiedBy" Type="Edm.String"/>
         <Property Name="Title" Type="Edm.String" Nullable="false" MaxLength="200"/>
         <Property Name="Description" Type="Edm.String" MaxLength="4000"/>
+        <Property Name="Benefit" Type="Edm.String" MaxLength="2000"/>
+        <Property Name="Status" Type="Edm.String"/>
         <Property Name="Priority" Type="Edm.String"/>
+        <Property Name="SubmitterID" Type="Edm.String"/>
+        <Property Name="ThemeIDs" Type="Collection(Edm.String)"/>
+        <NavigationProperty Name="Loesungen" Type="Collection(SME.Loesung)"/>
+      </EntityType>
+      <EntityType Name="Loesungsbaustein">
+        <Key><PropertyRef Name="ID"/></Key>
+        <Property Name="ID" Type="Edm.String" Nullable="false"/>
+        <Property Name="CreatedAt" Type="Edm.DateTimeOffset" Precision="0"/>
+        <Property Name="ModifiedAt" Type="Edm.DateTimeOffset" Precision="0"/>
+        <Property Name="ModifiedBy" Type="Edm.String"/>
+        <Property Name="Name" Type="Edm.String" Nullable="false" MaxLength="200"/>
+        <Property Name="Description" Type="Edm.String" MaxLength="4000"/>
+        <Property Name="Kind" Type="Edm.String"/>
+        <Property Name="Version" Type="Edm.String" MaxLength="50"/>
+        <Property Name="ResponsibleID" Type="Edm.String"/>
         <Property Name="ProductIDs" Type="Collection(Edm.String)"/>
+        <NavigationProperty Name="Loesungen" Type="Collection(SME.Loesung)"/>
+      </EntityType>
+      <EntityType Name="Loesung">
+        <Key><PropertyRef Name="ID"/></Key>
+        <Property Name="ID" Type="Edm.String" Nullable="false"/>
+        <Property Name="CreatedAt" Type="Edm.DateTimeOffset" Precision="0"/>
+        <Property Name="ModifiedAt" Type="Edm.DateTimeOffset" Precision="0"/>
+        <Property Name="ModifiedBy" Type="Edm.String"/>
+        <Property Name="Name" Type="Edm.String" Nullable="false" MaxLength="200"/>
+        <Property Name="Description" Type="Edm.String" MaxLength="4000"/>
+        <Property Name="Status" Type="Edm.String"/>
+        <Property Name="ResponsibleID" Type="Edm.String"/>
+        <Property Name="BausteinIDs" Type="Collection(Edm.String)"/>
+        <Property Name="IdeeIDs" Type="Collection(Edm.String)"/>
+        <Property Name="UsecaseIDs" Type="Collection(Edm.String)"/>
       </EntityType>
       <EntityType Name="User">
         <Key><PropertyRef Name="ID"/></Key>
@@ -144,6 +216,7 @@
         </EntitySet>
         <EntitySet Name="Themes" EntityType="SME.Theme">
           <NavigationPropertyBinding Path="Experts" Target="Experts"/>
+          <NavigationPropertyBinding Path="Ideen" Target="Ideen"/>
         </EntitySet>
         <EntitySet Name="Platforms" EntityType="SME.Platform">
           <NavigationPropertyBinding Path="Products" Target="Products"/>
@@ -153,15 +226,35 @@
         </EntitySet>
         <EntitySet Name="Products" EntityType="SME.Product">
           <NavigationPropertyBinding Path="Usecases" Target="Usecases"/>
+          <NavigationPropertyBinding Path="Loesungsbausteine" Target="Loesungsbausteine"/>
         </EntitySet>
         <EntitySet Name="Experts" EntityType="SME.Expert">
+          <NavigationPropertyBinding Path="Arbeitspakete" Target="Arbeitspakete"/>
+          <NavigationPropertyBinding Path="Massnahmen" Target="Massnahmen"/>
+          <NavigationPropertyBinding Path="Projects" Target="Projects"/>
+          <NavigationPropertyBinding Path="Ideen" Target="Ideen"/>
+          <NavigationPropertyBinding Path="Loesungsbausteine" Target="Loesungsbausteine"/>
+          <NavigationPropertyBinding Path="Loesungen" Target="Loesungen"/>
         </EntitySet>
-        <EntitySet Name="Projects" EntityType="SME.Project">
+        <EntitySet Name="Usecases" EntityType="SME.Usecase">
+          <NavigationPropertyBinding Path="Massnahmen" Target="Massnahmen"/>
+          <NavigationPropertyBinding Path="Loesungen" Target="Loesungen"/>
+        </EntitySet>
+        <EntitySet Name="Arbeitspakete" EntityType="SME.Arbeitspaket">
           <NavigationPropertyBinding Path="Massnahmen" Target="Massnahmen"/>
         </EntitySet>
         <EntitySet Name="Massnahmen" EntityType="SME.Massnahme">
+          <NavigationPropertyBinding Path="Projects" Target="Projects"/>
         </EntitySet>
-        <EntitySet Name="Usecases" EntityType="SME.Usecase">
+        <EntitySet Name="Projects" EntityType="SME.Project">
+        </EntitySet>
+        <EntitySet Name="Ideen" EntityType="SME.Idee">
+          <NavigationPropertyBinding Path="Loesungen" Target="Loesungen"/>
+        </EntitySet>
+        <EntitySet Name="Loesungsbausteine" EntityType="SME.Loesungsbaustein">
+          <NavigationPropertyBinding Path="Loesungen" Target="Loesungen"/>
+        </EntitySet>
+        <EntitySet Name="Loesungen" EntityType="SME.Loesung">
         </EntitySet>
         <EntitySet Name="Users" EntityType="SME.User">
         </EntitySet>

@@ -1,0 +1,7 @@
+<mvc:View controllerName="uim.sme.controller.Analysis" height="100%"
+	xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m">
+	<Page id="analysisPage" showHeader="false" busy="{an>/busy}">
+		<IconTabBar id="tabs" selectedKey="{an>/tab}" select=".onTab" expandable="false" stretchContentHeight="false"
+			class="sapUiResponsiveContentPadding"/>
+	</Page>
+</mvc:View>

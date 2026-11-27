@@ -1,6 +1,6 @@
 # SME – Architekturbeschreibung nach NAF v4
 
-NATO Architecture Framework v4, angewandt auf das SME-System (Version 1.1). Die Sichten folgen dem NAF-v4-Raster
+NATO Architecture Framework v4, angewandt auf das SME-System (Version 1.2). Die Sichten folgen dem NAF-v4-Raster
 (Zeilen: Concepts **C**, Service Specifications **S**, Logical **L**, Physical Resource **P**, Architecture Meta-Data **A**).
 Nicht genutzte Zellen sind am Ende aufgeführt. Detaillierte UML-Modelle: [uml.md](uml.md), Betrieb: [README.md](README.md).
 
@@ -12,8 +12,8 @@ Nicht genutzte Zellen sind am Ende aufgeführt. Detaillierte UML-Modelle: [uml.m
 | Feld | Wert |
 |---|---|
 | Name | SME – Experten-, Produkt- und Projektkatalog |
-| Version | 1.1.0 (Release 2026-11) |
-| Gegenstand | Pflege von Experten, Themen, Referaten, Produkten, Produktgruppen, Plattformen, Usecases, Projekten und Maßnahmen mit Anmeldung per JWT bzw. SAP XSUAA |
+| Version | 1.2.0 (Release 2026-11) |
+| Gegenstand | Pflege von Experten, Themen, Referaten, Produkten, Produktgruppen, Plattformen, Usecases, Projekten, Maßnahmen, Arbeitspaketen, Ideen, Lösungen und Lösungsbausteinen; Dashboard, Analysen, Datenexport/-import; Anmeldung per JWT bzw. SAP XSUAA |
 | Zweck der Beschreibung | Grundlage für Betrieb, Sicherheitsbewertung und Weiterentwicklung (weitere Entitäten, Datenbank-Adapter) |
 | Architekturstil | Hexagonal / Clean Architecture, Composition Root, Ports & Adapter, annotationsgetriebene Generik |
 | Notation | NAF v4 (Sichten), UML/Mermaid (Modelle), Markdown |
@@ -52,12 +52,17 @@ Qualitätssicherung: D-`unittest`-Blöcke je Modul, Integrationstests (`backend/
 | Dauerhafte Speicherung auf der Festplatte (Datei je Entität, fsync, Verdichtung) | umgesetzt, Neustart-Test bestanden |
 | Umgekehrte Beziehungen (z. B. Produktgruppe → Produkte) in API und UI | umgesetzt, getestet |
 | Globale Suche, Hilfe (allgemein, je Bereich, Kurzhilfe) | umgesetzt, getestet |
+| Projekthierarchie Projekt → Maßnahme → Arbeitspaket mit Verantwortlichen, Maßnahme → Usecases | umgesetzt, getestet |
+| Ideen, Lösungen, Lösungsbausteine | umgesetzt, getestet |
+| Dashboard, Analysen (inkl. Datenqualität), CSV-Download | umgesetzt, im Browser geprüft |
+| Datenexport (JSON/CSV) und zweiphasiger Import | umgesetzt, Round-Trip-Tests bestanden |
 | Mehrere Backend-Instanzen | offen (Journal-Persistenz und Sperrliste je Prozess) |
 
 ### A6 Architecture Versions
 | Version | Änderungen |
 |---|---|
 | 1.0 | Erstausgabe: Paketstruktur `uim.sme.*`, generischer `EntityService!T`, JWT HS256 mit Rotation, XSUAA, OData v4 mit Abfrageoptionen, OpenUI5-Frontend, MTA |
+| 1.2 | Arbeitspakete; Verantwortliche (Projekt, Maßnahme, Arbeitspaket); Projekt 1..n Maßnahmen und Maßnahme 1..n Arbeitspakete exklusiv (`@Exclusive`), Maßnahme 1..n Usecases; Ideen, Lösungen, Lösungsbausteine; `AnalyticsService` + Dashboard/Analysen; `DataTransferService` (Export JSON/CSV, Import mit Prüflauf, alles oder nichts); Ganzzahlfelder (`Edm.Int32`) |
 | 1.1 | Festplattenspeicher mit fsync und atomarer Verdichtung (`SME_SYNC_WRITES`); umgekehrte Navigation `<Set>('id')/<Related>` mit `NavigationProperty` im `$metadata`, Produktgruppe zeigt ihre Produkte; globale Suche (`SearchService`, OData-Funktion `Search`); Hilfeseite und Kurzhilfe |
 
 ### A7 Architecture Meta-Data Glossary
@@ -98,8 +103,19 @@ SME-Katalog
 │   ├── Plattformen pflegen
 │   └── Usecases pflegen (≥ 1 Produkt)
 ├── C1.3 Vorhaben steuern
-│   ├── Projekte pflegen (Status, Zeitraum, Referat)
-│   └── Maßnahmen pflegen (Status, Priorität, Fälligkeit, Projekt)
+│   ├── Projekte pflegen (Status, Zeitraum, Verantwortlicher, Referat, ≥ 1 Maßnahme)
+│   ├── Maßnahmen pflegen (Status, Priorität, Fälligkeit, Verantwortlicher, ≥ 1 Arbeitspaket, ≥ 1 Usecase)
+│   └── Arbeitspakete pflegen (Status, Zeitraum, Aufwand in PT, Verantwortlicher)
+├── C1.9 Innovation steuern
+│   ├── Ideen erfassen und bewerten (Nutzen, Status, Einreicher, Themen)
+│   ├── Lösungen beschreiben (≥ 1 Lösungsbaustein, Herkunftsideen, abgedeckte Usecases)
+│   └── Lösungsbausteine pflegen (Art, Version, genutzte Produkte)
+├── C1.10 Auswerten
+│   ├── Dashboard: Kennzahlen, Statusverteilungen, Projektfortschritt, Auslastung, Überfälliges
+│   └── Analysen: Tabellen je Thema, Datenqualitätsbefunde, CSV-Download
+├── C1.11 Daten austauschen
+│   ├── Export: alles (JSON) oder je Bereich (CSV/JSON)
+│   └── Import: JSON/CSV, Prüflauf, alles oder nichts, Upsert über ID
 ├── C1.4 Datenqualität sichern
 │   ├── Pflichtfelder, Längen, Datumsformate, E-Mail
 │   ├── Kardinalitäten 1..n
@@ -107,7 +123,7 @@ SME-Katalog
 │   └── Referenzielle Integrität (keine verwaisten Verweise, kein Löschen benutzter Einträge)
 ├── C1.5 Zusammenhänge erschließen
 │   ├── Produktgruppe → ihre Produkte; Plattform → Produkte; Produkt → Usecases
-│   ├── Thema → Experten; Referat → Experten, Projekte; Projekt → Maßnahmen
+│   ├── Thema → Experten; Referat → Experten, Projekte; Maßnahme → Projekt; Arbeitspaket → Maßnahme; Experte → Verantwortungen
 │   └── Sprung zwischen verknüpften Einträgen
 ├── C1.6 Finden und Verstehen
 │   ├── Globale Suche über alle Bereiche (alle Wörter, Wortteile, Ranking, Textausschnitt)
@@ -133,8 +149,13 @@ mit einer Oberfläche im SAP-Fiori-Standard und einem Betrieb wahlweise eigenst�
 | C1.1 Experten | Themen (Pflicht), Referate (optional) |
 | C1.2 Produkte | Produktgruppen, Plattformen |
 | C1.2 Usecases | Produkte |
-| C1.3 Projekte | Referate (optional) |
-| C1.3 Maßnahmen | Projekte (optional) |
+| C1.3 Projekte (Referat) | Referate (optional) |
+| C1.3 Projekte | Maßnahmen (≥ 1), Experten (Verantwortlicher) |
+| C1.3 Maßnahmen | Arbeitspakete (≥ 1), Usecases (≥ 1), Experten |
+| C1.3 Arbeitspakete | Experten (Verantwortlicher) |
+| C1.9 Lösungen | Lösungsbausteine (≥ 1), Ideen, Usecases (optional) |
+| C1.10 Auswerten | alle Bereiche (lesend) |
+| C1.11 Import | alle Regeln aus C1.4, Rolle editor |
 | C1.5 Zusammenhänge | `@Ref`-Annotationen (umgekehrt ausgewertet) |
 | C1.6 Suche | Lesezugriff auf alle Bereiche (Rolle viewer) |
 | alle | C1.4 Datenqualität, C1.7 Speicherung, C1.8 Zugang |
@@ -144,12 +165,16 @@ mit einer Oberfläche im SAP-Fiori-Standard und einem Betrieb wahlweise eigenst�
 2. **Stammdatum anlegen/ändern:** Dialog → Pflichtfeldprüfung im Client → Backend: Rechte → Normalisierung → Validierung →
    Eindeutigkeit → Referenzen → Speichern → Liste aktualisiert.
 3. **Löschen:** Bestätigung → Backend prüft Verwendungen → 204 oder 409 mit Liste der verwendenden Einträge.
-4. **Aufbau eines Bestands:** Referate, Themen, Plattformen, Produktgruppen zuerst; dann Produkte, Experten, Projekte;
-   zuletzt Usecases und Maßnahmen (Reihenfolge `CatalogEntities`).
+4. **Aufbau eines Bestands:** Referate, Themen, Plattformen, Produktgruppen → Produkte, Experten → Usecases →
+   Arbeitspakete → Maßnahmen → Projekte; Ideen → Lösungsbausteine → Lösungen (Reihenfolge `CatalogEntities`).
 5. **Suchen:** Lupe/Startseite → Suchbegriff → nach Bereich gruppierte Treffer → Eintrag öffnet sich in seiner Liste.
 6. **Zusammenhänge prüfen:** Eintrag öffnen (z. B. Produktgruppe) → Abschnitt „Produkte (n)“ → Klick springt zum Produkt.
 7. **Hilfe:** `?` in der Kopfzeile öffnet das Thema der aktuellen Seite; `?` über der Tabelle zeigt die Kurzhilfe.
-8. **Sichern:** Datenverzeichnis kopieren (konsistent im Betrieb); Wiederherstellen bei gestopptem Prozess.
+8. **Sichern:** Datenverzeichnis kopieren (konsistent im Betrieb) oder Gesamtexport (JSON) auf der Seite Datenaustausch.
+9. **Vorhaben planen:** Arbeitspakete mit Aufwand und Verantwortlichem → Maßnahme (Pakete, Usecases, Verantwortlicher) →
+   Projekt (Maßnahmen, Verantwortlicher); Fortschritt im Dashboard.
+10. **Importieren:** Datei wählen → *Prüfen* (Protokoll je Zeile) → *Importieren* (nur wenn fehlerfrei).
+11. **Auswerten:** Dashboard → Kachel/Balken → Analyse-Tabelle → CSV oder Eintrag öffnen.
 
 ### C5 Effects
 | Wirkung | Messgröße |
@@ -182,6 +207,8 @@ SME-Dienste
 │   └── Navigation <Set>('<id>')/<Related>, z. B. ProductGroups('<id>')/Products
 ├── S1.3 Metadatendienst           /odata/v4/sme/$metadata (öffentlich)
 ├── S1.5 Suchdienst                /odata/v4/sme/Search(Query='…') (Funktion, $top)
+├── S1.6 Analysedienst             /odata/analytics/dashboard
+├── S1.7 Datenaustauschdienst      /odata/data/export[/<Set>], /odata/data/import[/<Set>]
 └── S1.4 Betriebsdienst            /healthz
 ```
 
@@ -193,6 +220,8 @@ SME-Dienste
 | S1.2 Navigation | `GET <Set>('<id>')/<Related>` mit Abfrageoptionen | Collection der verweisenden Entitäten | 401, 404 (Eintrag/Navigation unbekannt) |
 | S1.3 | `GET $metadata` | CSDL XML, zur Compile-Zeit aus den Entitäten erzeugt (inkl. `NavigationProperty`, `ComplexType SearchResult`, `Function Search`) | – |
 | S1.5 | `GET Search(Query='…')` | `[{EntitySet, EntityType, ID, Label, Field, Snippet, Score}]`, beste zuerst | 400 (< 2 Zeichen), 401 |
+| S1.6 | `GET /odata/analytics/dashboard` | JSON: `kpis`, `counts`, Statusverteilungen, `projects` (Fortschritt), `workload`, `overdue`, `productUsage`, `themeCoverage`, `findings` | 401 |
+| S1.7 | `GET export`, `GET export/<Set>?format=csv\|json`, `POST import[/<Set>]?dryRun=` | JSON-Dokument bzw. CSV; Importprotokoll `{dryRun, applied, created, updated, failed, results[]}` | 400, 401, 403, 404, 422 (Zeilenfehler, nichts geschrieben) |
 | S1.4 | `GET /healthz` | `ok` | – |
 
 ### S3 Service Interfaces
@@ -214,6 +243,9 @@ SME-Dienste
 | OData-Abfragen | `presentation/odata/query.d` |
 | Umgekehrte Navigation | `presentation/odata/controller.d` (`navs`, aus `@Ref` zur Compile-Zeit) |
 | Globale Suche | `application/usecases/searchservice.d` |
+| Kennzahlen, Analysen, Datenbefunde | `application/usecases/analyticsservice.d` |
+| Export/Import (Prüflauf, Upsert) | `application/usecases/datatransferservice.d`, `presentation/http/datatransfercontroller.d`, `presentation/odata/csvmapper.d`, `infrastructure/serialization/csv.d` |
+| Exklusivität (1:n-Komposition) | `EntityService!T.checkExclusive` (`@Exclusive`) |
 | Dauerhafte Speicherung | `persistence/repositories/journalrepository.d` (fsync, Verdichtung) |
 
 ### S8 Service Policy
@@ -255,6 +287,8 @@ flowchart LR
 | Client → Anwendung | Token-Erneuerung | Timer 5 min vor `exp`, nur bei Aktivität |
 | Anwendung → Daten | Journalzeile `P{record}` / `D{id}` je Änderung, fsync vor der Antwort | jede erfolgreiche Änderung |
 | Client → Anwendung | `Search(Query=…)`, `<Set>('<id>')/<Related>` | Suchseite, Bearbeitungsdialog |
+| Client → Anwendung | `analytics/dashboard` | Dashboard, Analysen |
+| Client ↔ Anwendung | Export (Download), Import (Upload, Protokoll) | Datenaustausch |
 | Zugangsknoten → Identität | Authorization-Code-Flow | erster Seitenaufruf ohne Sitzung |
 
 ### L4 Logical Activities
@@ -283,14 +317,26 @@ Entitäten, Attribute und Beziehungen mit Kardinalitäten: `uml.md` §3 (ER-Diag
 | Produkt – Produktgruppe | n:1, Pflicht | `Product.ProductGroupID` |
 | Produkt – Plattform | n:m, je Produkt 1..n | `Product.PlatformIDs` |
 | Projekt – Referat | n:1, optional | `Project.ReferatID` |
-| Maßnahme – Projekt | n:1, optional | `Massnahme.ProjectID` |
+| Projekt – Maßnahme | 1:n, je Projekt 1..n, je Maßnahme genau 1 Projekt (exklusiv) | `Project.MassnahmeIDs` |
+| Maßnahme – Arbeitspaket | 1:n, je Maßnahme 1..n, je Paket genau 1 Maßnahme (exklusiv) | `Massnahme.ArbeitspaketIDs` |
+| Maßnahme – Usecase | n:m, je Maßnahme 1..n | `Massnahme.UsecaseIDs` |
+| Projekt/Maßnahme/Arbeitspaket – Experte (Verantwortlicher) | n:1, Pflicht | `ResponsibleID` |
+| Lösung – Lösungsbaustein | n:m, je Lösung 1..n | `Loesung.BausteinIDs` |
+| Lösung – Idee / Usecase | n:m, optional | `Loesung.IdeeIDs`, `Loesung.UsecaseIDs` |
+| Lösungsbaustein – Produkt | n:m, optional | `Loesungsbaustein.ProductIDs` |
+| Idee – Experte / Thema | n:1 bzw. n:m, optional | `Idee.SubmitterID`, `Idee.ThemeIDs` |
 
 ### L8 Logical Constraints
 * Referenzen nur auf existierende Einträge; Löschen nur ohne Verwendung.
 * Fachliche Schlüssel eindeutig (Groß-/Kleinschreibung egal): Referat-Kürzel; Namen von Thema, Plattform, Produktgruppe,
   Produkt, Projekt; Usecase-Titel; Benutzername; Experten-E-Mail (wenn gesetzt).
 * `Project.EndDate ≥ Project.StartDate`; Datumswerte `YYYY-MM-DD`.
-* Annahme (nicht explizit gefordert): Experte und Projekt optional einem Referat, Maßnahme optional einem Projekt zugeordnet.
+* Maßnahmen und Arbeitspakete gehören jeweils zu genau einem übergeordneten Eintrag; dadurch wird von unten nach oben
+  angelegt (Arbeitspakete → Maßnahme → Projekt), und Löschen geht von oben nach unten.
+* `Arbeitspaket.EffortDays ≥ 0`, `DueDate ≥ StartDate`.
+* Annahmen (nicht explizit gefordert): Experte und Projekt optional einem Referat zugeordnet; der Verantwortliche ist ein
+  Experte; Lösung → Lösungsbausteine (1..n), Lösung → Ideen/Usecases und Lösungsbaustein → Produkte optional (0..n);
+  Lösungsbausteine sind wiederverwendbar (n:m).
 
 ---
 
@@ -336,7 +382,8 @@ Siehe Konfigurationstabelle in `README.md`. Secrets ausschließlich über Umgebu
 ### P8 Resource Constraints
 * Eine Backend-Instanz je Datenverzeichnis (Dateien ohne verteiltes Locking).
 * Cloud Foundry: Instanz-Datenträger ist flüchtig – für dauerhafte Daten auf BTP Volume-Service oder Datenbank-Adapter.
-* Suche ohne Index (linearer Durchlauf) – ausreichend bis in den Zehntausender-Bereich.
+* Suche und Analysen ohne Index (linearer Durchlauf) – ausreichend bis in den Zehntausender-Bereich.
+* Import bis 32 MB je Datei; Prüf- und Schreibphase laufen nacheinander im selben Prozess (kein verteiltes Transaktionsprotokoll).
 * Speicherbedarf ≈ Größe aller Datensätze im Arbeitsspeicher.
 * PBKDF2 (~0,1 s) läuft im Event-Loop; hohe Anmeldelast blockiert kurzzeitig andere Anfragen.
 

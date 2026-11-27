@@ -127,11 +127,12 @@ sap.ui.define([
 		 */
 		async request(method, url, body, headers) {
 			this._lastActivity = Date.now();
+			const raw = typeof body === "string" || (typeof Blob !== "undefined" && body instanceof Blob);
 			const send = async () => {
 				const h = Object.assign({ Accept: "application/json" }, this._authHeaders(),
-					body ? { "Content-Type": "application/json" } : {}, headers || {});
+					body && !raw ? { "Content-Type": "application/json" } : {}, headers || {});
 				if (method !== "GET" && method !== "HEAD") h["X-CSRF-Token"] = await this._csrfToken();
-				return this._fetch(url, { method, headers: h, body: body ? JSON.stringify(body) : undefined });
+				return this._fetch(url, { method, headers: h, body: body ? (raw ? body : JSON.stringify(body)) : undefined });
 			};
 			let res = await send();
 			if (res.status === 403 && (res.headers.get("X-CSRF-Token") || "").toLowerCase() === "required") {

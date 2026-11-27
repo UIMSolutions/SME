@@ -23,7 +23,7 @@
     "rootView": { "viewName": "uim.sme.view.App", "type": "XML", "id": "app", "async": true },
     "dependencies": {
       "minUI5Version": "1.120.0",
-      "libs": { "sap.ui.core": {}, "sap.m": {}, "sap.f": {}, "sap.ui.layout": {} }
+      "libs": { "sap.ui.core": {}, "sap.m": {}, "sap.f": {}, "sap.ui.layout": {}, "sap.ui.unified": {} }
     },
     "contentDensities": { "compact": true, "cozy": true },
     "models": {
@@ -48,14 +48,20 @@
         { "pattern": "", "name": "home", "target": "home" },
         { "pattern": "manage/{entity}:?query:", "name": "list", "target": "list" },
         { "pattern": "search:?query:", "name": "search", "target": "search" },
-        { "pattern": "help:?query:", "name": "help", "target": "help" }
+        { "pattern": "help:?query:", "name": "help", "target": "help" },
+        { "pattern": "dashboard", "name": "dashboard", "target": "dashboard" },
+        { "pattern": "analysis:?query:", "name": "analysis", "target": "analysis" },
+        { "pattern": "transfer", "name": "transfer", "target": "transfer" }
       ],
       "targets": {
         "login": { "id": "login", "name": "Login", "level": 0 },
         "home": { "id": "home", "name": "Home", "level": 1 },
         "list": { "id": "list", "name": "List", "level": 2 },
         "search": { "id": "search", "name": "Search", "level": 2 },
-        "help": { "id": "help", "name": "Help", "level": 2 }
+        "help": { "id": "help", "name": "Help", "level": 2 },
+        "dashboard": { "id": "dashboard", "name": "Dashboard", "level": 2 },
+        "analysis": { "id": "analysis", "name": "Analysis", "level": 2 },
+        "transfer": { "id": "transfer", "name": "Transfer", "level": 2 }
       }
     }
   }

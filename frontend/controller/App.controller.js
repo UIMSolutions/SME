@@ -35,7 +35,7 @@ sap.ui.define([
 		onHelp() {
 			// context help: open the topic of the entity set currently shown
 			const hash = window.location.hash;
-			const m = /manage\/(\w+)/.exec(hash);
+			const m = /manage\/(\w+)/.exec(hash) || /^#\/?(dashboard|analysis|transfer|search)/.exec(hash);
 			this.getRouter().navTo("help", { "?query": m ? { topic: m[1] } : {} });
 		},
 

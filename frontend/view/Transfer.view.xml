@@ -1,0 +1,65 @@
+<mvc:View controllerName="uim.sme.controller.Transfer" height="100%"
+	xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:u="sap.ui.unified">
+	<Page id="transferPage" showHeader="false" class="sapUiContentPadding">
+		<Panel headerText="{i18n>exportTitle}" backgroundDesign="Solid" class="sapUiSmallMarginBottom">
+			<Text text="{i18n>exportHint}" class="sapUiSmallMarginBottom"/>
+			<HBox wrap="Wrap" alignItems="Center" class="sapUiTinyMarginTop">
+				<Button id="exportAll" text="{i18n>exportAll}" icon="sap-icon://download" type="Emphasized"
+					press=".onExportAll" class="sapUiSmallMarginEnd sapUiTinyMarginBottom"/>
+				<Select id="exportSet" items="{tr>/sets}" selectedKey="{tr>/exportSet}" class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+					<core:Item key="{tr>key}" text="{tr>text}"/>
+				</Select>
+				<Button text="CSV" icon="sap-icon://excel-attachment" press=".onExportSet" app:format="csv"
+					xmlns:app="http://schemas.sap.com/sapui5/extension/sap.ui.core.CustomData/1"
+					class="sapUiTinyMarginEnd sapUiTinyMarginBottom"/>
+				<Button text="JSON" icon="sap-icon://attachment-text-file" press=".onExportSet" app:format="json"
+					xmlns:app="http://schemas.sap.com/sapui5/extension/sap.ui.core.CustomData/1" class="sapUiTinyMarginBottom"/>
+			</HBox>
+		</Panel>
+
+		<Panel headerText="{i18n>importTitle}" backgroundDesign="Solid" visible="{session>/canWrite}">
+			<FormattedText htmlText="{i18n>importHint}" class="sapUiSmallMarginBottom"/>
+			<HBox wrap="Wrap" alignItems="Center" class="sapUiTinyMarginTop">
+				<Select id="importTarget" items="{tr>/targets}" selectedKey="{tr>/importTarget}" change=".onReset"
+					class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+					<core:Item key="{tr>key}" text="{tr>text}"/>
+				</Select>
+				<u:FileUploader id="file" sameFilenameAllowed="true" fileType="csv,json" change=".onFile"
+					placeholder="{i18n>chooseFile}" buttonText="{i18n>browse}" class="sapUiTinyMarginEnd sapUiTinyMarginBottom"/>
+				<Button id="checkButton" text="{i18n>importCheck}" icon="sap-icon://inspection" press=".onImport"
+					enabled="{= !!${tr>/fileName} &amp;&amp; !${tr>/busy}}" class="sapUiTinyMarginEnd sapUiTinyMarginBottom"/>
+				<Button id="importButton" text="{i18n>importRun}" icon="sap-icon://upload" type="Emphasized" press=".onImport"
+					app:apply="true" xmlns:app="http://schemas.sap.com/sapui5/extension/sap.ui.core.CustomData/1"
+					enabled="{= !!${tr>/fileName} &amp;&amp; !${tr>/busy}}" class="sapUiTinyMarginBottom"/>
+			</HBox>
+			<MessageStrip text="{tr>/summary}" type="{tr>/summaryType}" showIcon="true" visible="{= !!${tr>/summary}}"
+				class="sapUiSmallMarginTop"/>
+			<Table id="report" items="{tr>/results}" visible="{= ${tr>/results}.length > 0}" growing="true" growingThreshold="50"
+				busy="{tr>/busy}" class="sapUiSmallMarginTop">
+				<headerToolbar>
+					<OverflowToolbar>
+						<Title text="{i18n>importReport}" level="H3"/>
+						<ToolbarSpacer/>
+						<CheckBox text="{i18n>onlyErrors}" selected="{tr>/onlyErrors}" select=".onOnlyErrors"/>
+					</OverflowToolbar>
+				</headerToolbar>
+				<columns>
+					<Column width="8rem"><Text text="{i18n>col_action}"/></Column>
+					<Column><Text text="{i18n>col_set}"/></Column>
+					<Column width="4rem" hAlign="End"><Text text="{i18n>col_row}"/></Column>
+					<Column><Text text="{i18n>col_label}"/></Column>
+					<Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>col_message}"/></Column>
+				</columns>
+				<items>
+					<ColumnListItem>
+						<ObjectStatus text="{tr>actionText}" state="{tr>state}" icon="{tr>icon}"/>
+						<Text text="{tr>setText}"/>
+						<Text text="{tr>row}"/>
+						<Text text="{= ${tr>label} || ${tr>id} }"/>
+						<Text text="{= ${tr>field} ? ${tr>field} + ': ' + ${tr>message} : ${tr>message} }"/>
+					</ColumnListItem>
+				</items>
+			</Table>
+		</Panel>
+	</Page>
+</mvc:View>

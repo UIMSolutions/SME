@@ -1,0 +1,49 @@
+<mvc:View controllerName="uim.sme.controller.Dashboard" height="100%"
+	xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+	<Page id="dashboardPage" showHeader="false" class="sapUiContentPadding" busy="{dash>/busy}">
+		<OverflowToolbar style="Clear">
+			<Title text="{i18n>page_dashboard}" level="H2"/>
+			<Text text="{i18n>asOf} {path: 'dash>/today', formatter: '.formatter.date'}"/>
+			<ToolbarSpacer/>
+			<Button text="{i18n>page_analysis}" icon="sap-icon://horizontal-bar-chart" press=".onAnalysis"/>
+			<Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+		</OverflowToolbar>
+
+		<!-- KPI tiles: one headline number each -->
+		<HBox id="kpis" wrap="Wrap" items="{dash>/kpiTiles}" class="sapUiSmallMarginTop">
+			<GenericTile header="{dash>title}" subheader="{dash>subtitle}" press=".onKpi" frameType="OneByOne"
+				class="sapUiTinyMarginEnd sapUiTinyMarginBottom" tooltip="{dash>title}: {dash>value}">
+				<TileContent footer="{dash>footer}">
+					<NumericContent value="{dash>value}" icon="{dash>icon}" withMargin="false" nullifyValue="false"
+						valueColor="{dash>color}"/>
+				</TileContent>
+			</GenericTile>
+		</HBox>
+
+		<!-- distributions and lists -->
+		<FlexBox wrap="Wrap" alignItems="Start" items="{dash>/cards}" class="sapUiSmallMarginTop">
+			<Panel width="24rem" class="sapUiTinyMarginEnd sapUiTinyMarginBottom smeCard" backgroundDesign="Solid">
+				<headerToolbar>
+					<Toolbar style="Clear">
+						<core:Icon src="{dash>icon}" class="sapUiTinyMarginEnd"/>
+						<Title text="{dash>title}" level="H3"/>
+						<ToolbarSpacer/>
+						<Link text="{i18n>details}" press=".onCardDetails" visible="{= !!${dash>tab}}"/>
+					</Toolbar>
+				</headerToolbar>
+				<VBox items="{path: 'dash>bars', templateShareable: false}">
+					<VBox class="sapUiTinyMarginBottom">
+						<HBox justifyContent="SpaceBetween">
+							<Link text="{dash>label}" press=".onBar" visible="{= !!${dash>nav}}" wrapping="true"/>
+							<Text text="{dash>label}" visible="{= !${dash>nav}}" wrapping="true"/>
+							<Text text="{dash>valueText}" class="sapUiTinyMarginBegin"/>
+						</HBox>
+						<ProgressIndicator percentValue="{dash>percent}" showValue="false" height="0.5rem"
+							state="{dash>state}" tooltip="{dash>label}: {dash>valueText}" displayAnimation="false"/>
+					</VBox>
+				</VBox>
+				<Text text="{dash>empty}" visible="{= ${dash>bars}.length === 0}"/>
+			</Panel>
+		</FlexBox>
+	</Page>
+</mvc:View>
