@@ -1,0 +1,22 @@
+{
+  "server": {
+    "port": 8080,
+    "bind": "0.0.0.0",
+    "corsOrigin": "",
+    "frontendDir": "../frontend"
+  },
+  "storage": { "dataDir": "./data", "syncWrites": true },
+  "logging": { "level": "info" },
+  "auth": {
+    "mode": "",
+    "issuer": "sme",
+    "audience": "sme-api",
+    "tokenTtlMinutes": 480,
+    "leewaySeconds": 30,
+    "passwordIterations": 210000
+  },
+  "bootstrap": {
+    "adminUser": "admin",
+    "seedDemoData": true
+  }
+}

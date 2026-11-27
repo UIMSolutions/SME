@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+  <edmx:DataServices>
+    <Schema Namespace="SME" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+      <EntityType Name="Referat">
+        <Key><PropertyRef Name="ID"/></Key>
+        <Property Name="ID" Type="Edm.String" Nullable="false"/>
+        <Property Name="CreatedAt" Type="Edm.DateTimeOffset" Precision="0"/>
+        <Property Name="ModifiedAt" Type="Edm.DateTimeOffset" Precision="0"/>
+        <Property Name="ModifiedBy" Type="Edm.String"/>
+        <Property Name="Code" Type="Edm.String" Nullable="false" MaxLength="20"/>
+        <Property Name="Name" Type="Edm.String" Nullable="false" MaxLength="200"/>
+        <Property Name="Head" Type="Edm.String" MaxLength="200"/>
+        <Property Name="Description" Type="Edm.String" MaxLength="4000"/>
+        <NavigationProperty Name="Experts" Type="Collection(SME.Expert)"/>
+        <NavigationProperty Name="Projects" Type="Collection(SME.Project)"/>
+      </EntityType>
+      <EntityType Name="Theme">
+        <Key><PropertyRef Name="ID"/></Key>
+        <Property Name="ID" Type="Edm.String" Nullable="false"/>
+        <Property Name="CreatedAt" Type="Edm.DateTimeOffset" Precision="0"/>
+        <Property Name="ModifiedAt" Type="Edm.DateTimeOffset" Precision="0"/>
+        <Property Name="ModifiedBy" Type="Edm.String"/>
+        <Property Name="Name" Type="Edm.String" Nullable="false" MaxLength="200"/>
+        <Property Name="Description" Type="Edm.String" MaxLength="4000"/>
+        <NavigationProperty Name="Experts" Type="Collection(SME.Expert)"/>
+      </EntityType>
+      <EntityType Name="Platform">
+        <Key><PropertyRef Name="ID"/></Key>
+        <Property Name="ID" Type="Edm.String" Nullable="false"/>
+        <Property Name="CreatedAt" Type="Edm.DateTimeOffset" Precision="0"/>
+        <Property Name="ModifiedAt" Type="Edm.DateTimeOffset" Precision="0"/>
+        <Property Name="ModifiedBy" Type="Edm.String"/>
+        <Property Name="Name" Type="Edm.String" Nullable="false" MaxLength="200"/>
+        <Property Name="Vendor" Type="Edm.String" MaxLength="200"/>
+        <Property Name="Description" Type="Edm.String" MaxLength="4000"/>
+        <NavigationProperty Name="Products" Type="Collection(SME.Product)"/>
+      </EntityType>
+      <EntityType Name="ProductGroup">
+        <Key><PropertyRef Name="ID"/></Key>
+        <Property Name="ID" Type="Edm.String" Nullable="false"/>
+        <Property Name="CreatedAt" Type="Edm.DateTimeOffset" Precision="0"/>
+        <Property Name="ModifiedAt" Type="Edm.DateTimeOffset" Precision="0"/>
+        <Property Name="ModifiedBy" Type="Edm.String"/>
+        <Property Name="Name" Type="Edm.String" Nullable="false" MaxLength="200"/>
+        <Property Name="Description" Type="Edm.String" MaxLength="4000"/>
+        <NavigationProperty Name="Products" Type="Collection(SME.Product)"/>
+      </EntityType>
+      <EntityType Name="Product">
+        <Key><PropertyRef Name="ID"/></Key>
+        <Property Name="ID" Type="Edm.String" Nullable="false"/>
+        <Property Name="CreatedAt" Type="Edm.DateTimeOffset" Precision="0"/>
+        <Property Name="ModifiedAt" Type="Edm.DateTimeOffset" Precision="0"/>
+        <Property Name="ModifiedBy" Type="Edm.String"/>
+        <Property Name="Name" Type="Edm.String" Nullable="false" MaxLength="200"/>
+        <Property Name="Vendor" Type="Edm.String" MaxLength="200"/>
+        <Property Name="Version" Type="Edm.String" MaxLength="50"/>
+        <Property Name="Description" Type="Edm.String" MaxLength="4000"/>
+        <Property Name="ProductGroupID" Type="Edm.String" Nullable="false"/>
+        <Property Name="PlatformIDs" Type="Collection(Edm.String)"/>
+        <NavigationProperty Name="Usecases" Type="Collection(SME.Usecase)"/>
+      </EntityType>
+      <EntityType Name="Expert">
+        <Key><PropertyRef Name="ID"/></Key>
+        <Property Name="ID" Type="Edm.String" Nullable="false"/>
+        <Property Name="CreatedAt" Type="Edm.DateTimeOffset" Precision="0"/>
+        <Property Name="ModifiedAt" Type="Edm.DateTimeOffset" Precision="0"/>
+        <Property Name="ModifiedBy" Type="Edm.String"/>
+        <Property Name="FirstName" Type="Edm.String" Nullable="false" MaxLength="100"/>
+        <Property Name="LastName" Type="Edm.String" Nullable="false" MaxLength="100"/>
+        <Property Name="Email" Type="Edm.String" MaxLength="254"/>
+        <Property Name="Phone" Type="Edm.String" MaxLength="50"/>
+        <Property Name="ReferatID" Type="Edm.String"/>
+        <Property Name="ThemeIDs" Type="Collection(Edm.String)"/>
+      </EntityType>
+      <EntityType Name="Project">
+        <Key><PropertyRef Name="ID"/></Key>
+        <Property Name="ID" Type="Edm.String" Nullable="false"/>
+        <Property Name="CreatedAt" Type="Edm.DateTimeOffset" Precision="0"/>
+        <Property Name="ModifiedAt" Type="Edm.DateTimeOffset" Precision="0"/>
+        <Property Name="ModifiedBy" Type="Edm.String"/>
+        <Property Name="Name" Type="Edm.String" Nullable="false" MaxLength="200"/>
+        <Property Name="Description" Type="Edm.String" MaxLength="4000"/>
+        <Property Name="Status" Type="Edm.String"/>
+        <Property Name="StartDate" Type="Edm.Date"/>
+        <Property Name="EndDate" Type="Edm.Date"/>
+        <Property Name="ReferatID" Type="Edm.String"/>
+        <NavigationProperty Name="Massnahmen" Type="Collection(SME.Massnahme)"/>
+      </EntityType>
+      <EntityType Name="Massnahme">
+        <Key><PropertyRef Name="ID"/></Key>
+        <Property Name="ID" Type="Edm.String" Nullable="false"/>
+        <Property Name="CreatedAt" Type="Edm.DateTimeOffset" Precision="0"/>
+        <Property Name="ModifiedAt" Type="Edm.DateTimeOffset" Precision="0"/>
+        <Property Name="ModifiedBy" Type="Edm.String"/>
+        <Property Name="Title" Type="Edm.String" Nullable="false" MaxLength="200"/>
+        <Property Name="Description" Type="Edm.String" MaxLength="4000"/>
+        <Property Name="Status" Type="Edm.String"/>
+        <Property Name="Priority" Type="Edm.String"/>
+        <Property Name="DueDate" Type="Edm.Date"/>
+        <Property Name="ProjectID" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Usecase">
+        <Key><PropertyRef Name="ID"/></Key>
+        <Property Name="ID" Type="Edm.String" Nullable="false"/>
+        <Property Name="CreatedAt" Type="Edm.DateTimeOffset" Precision="0"/>
+        <Property Name="ModifiedAt" Type="Edm.DateTimeOffset" Precision="0"/>
+        <Property Name="ModifiedBy" Type="Edm.String"/>
+        <Property Name="Title" Type="Edm.String" Nullable="false" MaxLength="200"/>
+        <Property Name="Description" Type="Edm.String" MaxLength="4000"/>
+        <Property Name="Priority" Type="Edm.String"/>
+        <Property Name="ProductIDs" Type="Collection(Edm.String)"/>
+      </EntityType>
+      <EntityType Name="User">
+        <Key><PropertyRef Name="ID"/></Key>
+        <Property Name="ID" Type="Edm.String" Nullable="false"/>
+        <Property Name="CreatedAt" Type="Edm.DateTimeOffset" Precision="0"/>
+        <Property Name="ModifiedAt" Type="Edm.DateTimeOffset" Precision="0"/>
+        <Property Name="ModifiedBy" Type="Edm.String"/>
+        <Property Name="Username" Type="Edm.String" Nullable="false" MaxLength="64"/>
+        <Property Name="DisplayName" Type="Edm.String" MaxLength="200"/>
+        <Property Name="Email" Type="Edm.String" MaxLength="254"/>
+        <Property Name="Role" Type="Edm.String"/>
+        <Property Name="Active" Type="Edm.Boolean"/>
+        <Property Name="External" Type="Edm.Boolean"/>
+      </EntityType>
+      <ComplexType Name="SearchResult">
+        <Property Name="EntitySet" Type="Edm.String" Nullable="false"/>
+        <Property Name="EntityType" Type="Edm.String" Nullable="false"/>
+        <Property Name="ID" Type="Edm.String" Nullable="false"/>
+        <Property Name="Label" Type="Edm.String"/>
+        <Property Name="Field" Type="Edm.String"/>
+        <Property Name="Snippet" Type="Edm.String"/>
+        <Property Name="Score" Type="Edm.Int32"/>
+      </ComplexType>
+      <Function Name="Search">
+        <Parameter Name="Query" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="Collection(SME.SearchResult)" Nullable="false"/>
+      </Function>
+      <EntityContainer Name="Container">
+        <EntitySet Name="Referate" EntityType="SME.Referat">
+          <NavigationPropertyBinding Path="Experts" Target="Experts"/>
+          <NavigationPropertyBinding Path="Projects" Target="Projects"/>
+        </EntitySet>
+        <EntitySet Name="Themes" EntityType="SME.Theme">
+          <NavigationPropertyBinding Path="Experts" Target="Experts"/>
+        </EntitySet>
+        <EntitySet Name="Platforms" EntityType="SME.Platform">
+          <NavigationPropertyBinding Path="Products" Target="Products"/>
+        </EntitySet>
+        <EntitySet Name="ProductGroups" EntityType="SME.ProductGroup">
+          <NavigationPropertyBinding Path="Products" Target="Products"/>
+        </EntitySet>
+        <EntitySet Name="Products" EntityType="SME.Product">
+          <NavigationPropertyBinding Path="Usecases" Target="Usecases"/>
+        </EntitySet>
+        <EntitySet Name="Experts" EntityType="SME.Expert">
+        </EntitySet>
+        <EntitySet Name="Projects" EntityType="SME.Project">
+          <NavigationPropertyBinding Path="Massnahmen" Target="Massnahmen"/>
+        </EntitySet>
+        <EntitySet Name="Massnahmen" EntityType="SME.Massnahme">
+        </EntitySet>
+        <EntitySet Name="Usecases" EntityType="SME.Usecase">
+        </EntitySet>
+        <EntitySet Name="Users" EntityType="SME.User">
+        </EntitySet>
+        <FunctionImport Name="Search" Function="SME.Search" IncludeInServiceDocument="false"/>
+      </EntityContainer>
+    </Schema>
+  </edmx:DataServices>
+</edmx:Edmx>

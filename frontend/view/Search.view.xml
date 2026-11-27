@@ -1,0 +1,14 @@
+<mvc:View controllerName="uim.sme.controller.Search" height="100%"
+	xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m">
+	<Page id="searchPage" showHeader="false" class="sapUiContentPadding">
+		<SearchField id="globalSearch" value="{search>/query}" search=".onSearch" width="100%"
+			placeholder="{i18n>searchPlaceholder}" class="sapUiSmallMarginBottom"/>
+		<MessageStrip text="{search>/message}" visible="{= !!${search>/message}}" type="Information" showIcon="true"
+			class="sapUiSmallMarginBottom"/>
+		<List id="results" busy="{search>/busy}" noDataText="{search>/noData}" growing="true" growingThreshold="30"
+			items="{path: 'search>/results', sorter: {path: 'group', group: true}}">
+			<StandardListItem title="{search>Label}" description="{search>Snippet}" icon="{search>icon}"
+				info="{search>fieldLabel}" type="Navigation" press=".onResult" wrapping="true"/>
+		</List>
+	</Page>
+</mvc:View>

@@ -1,0 +1,24 @@
+{
+  "xsappname": "sme",
+  "tenant-mode": "dedicated",
+  "description": "SME - scopes are mapped to the SME roles viewer / editor / admin by the backend",
+  "scopes": [
+    { "name": "$XSAPPNAME.Viewer", "description": "Read all master data" },
+    { "name": "$XSAPPNAME.Editor", "description": "Create, change and delete master data" },
+    { "name": "$XSAPPNAME.Admin", "description": "Administrator (additionally local users)" }
+  ],
+  "role-templates": [
+    { "name": "Viewer", "scope-references": ["$XSAPPNAME.Viewer"] },
+    { "name": "Editor", "scope-references": ["$XSAPPNAME.Viewer", "$XSAPPNAME.Editor"] },
+    { "name": "Admin", "scope-references": ["$XSAPPNAME.Viewer", "$XSAPPNAME.Editor", "$XSAPPNAME.Admin"] }
+  ],
+  "role-collections": [
+    { "name": "SME_Viewer", "role-template-references": ["$XSAPPNAME.Viewer"] },
+    { "name": "SME_Editor", "role-template-references": ["$XSAPPNAME.Editor"] },
+    { "name": "SME_Admin", "role-template-references": ["$XSAPPNAME.Admin"] }
+  ],
+  "oauth2-configuration": {
+    "token-validity": 3600,
+    "redirect-uris": ["https://*.cfapps.*.hana.ondemand.com/**", "http://localhost:5000/**"]
+  }
+}

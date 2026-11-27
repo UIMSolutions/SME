@@ -1,0 +1,20 @@
+<mvc:View controllerName="uim.sme.controller.List" height="100%"
+	xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m">
+	<Page id="listPage" showHeader="false">
+		<Table id="table" growing="true" growingThreshold="50" sticky="ColumnHeaders,HeaderToolbar"
+			mode="{= ${session>/canWrite} ? 'Delete' : 'None'}" delete=".onDelete" busy="{list>/busy}"
+			noDataText="{i18n>noData}" class="sapUiResponsiveContentPadding">
+			<headerToolbar>
+				<OverflowToolbar>
+					<Title id="listTitle" text="{= ${list>/title} + ' (' + ${list>/visible}.length + ')'}" level="H2"/>
+					<ToolbarSpacer/>
+					<SearchField id="search" width="16rem" value="{list>/query}" liveChange=".onSearch" search=".onSearch"/>
+					<Button id="createButton" text="{i18n>create}" icon="sap-icon://add" type="Emphasized"
+						press=".onCreate" visible="{session>/canWrite}"/>
+					<Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+					<Button id="helpButton" icon="sap-icon://sys-help" tooltip="{i18n>help}" press=".onHelp"/>
+				</OverflowToolbar>
+			</headerToolbar>
+		</Table>
+	</Page>
+</mvc:View>

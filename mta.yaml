@@ -1,0 +1,85 @@
+_schema-version: "3.2"
+ID: uim-sme
+version: 1.0.0
+description: SME - vibe.d backend (OData v4, JWT), SAP Fiori 3 / OpenUI5 frontend, approuter (XSUAA)
+
+parameters:
+  enable-parallel-deployments: true
+
+modules:
+  # ---------------------------------------------------------------- backend (D / vibe.d)
+  - name: sme-backend
+    type: custom
+    path: backend
+    build-parameters:
+      builder: custom
+      commands:
+        - dub build -b release --compiler=ldc2
+      build-result: .
+      ignore: ["source/", "tests/", ".dub/", "data/"]
+    parameters:
+      buildpack: binary_buildpack
+      command: ./build/sme-backend
+      memory: 512M
+      disk-quota: 1G
+      health-check-type: http
+      health-check-http-endpoint: /healthz
+    properties:
+      SME_AUTH_MODE: hybrid          # XSUAA via approuter + local JWT login
+      SME_LOG_LEVEL: info
+      SME_CONFIG: ./config/default.json
+      SME_FRONTEND_DIR: ""           # the approuter serves the UI
+      SME_SEED_DEMO_DATA: "false"
+      # SME_JWT_SECRET / SME_ADMIN_PASSWORD: set via 'cf set-env' or a user-provided service
+      # tagged "sme-config" (never commit secrets here)
+    requires:
+      - name: sme-uaa
+    provides:
+      - name: sme-backend-api
+        properties:
+          url: ${default-url}
+
+  # ---------------------------------------------------------------- frontend (static OpenUI5 app)
+  - name: sme-frontend
+    type: custom
+    path: frontend
+    build-parameters:
+      builder: custom
+      commands: []
+      build-result: .
+      ignore: ["node_modules/", "test/", "localService/"]
+      supported-platforms: []
+
+  # ---------------------------------------------------------------- approuter (single entry point)
+  - name: sme-approuter
+    type: approuter.nodejs
+    path: approuter
+    parameters:
+      memory: 256M
+      disk-quota: 512M
+    build-parameters:
+      ignore: ["default-env.json", "node_modules/"]
+      requires:
+        - name: sme-frontend
+          artifacts: ["."]
+          target-path: resources/
+    requires:
+      - name: sme-uaa
+      - name: sme-backend-api
+        group: destinations
+        properties:
+          name: sme-backend
+          url: ~{url}
+          forwardAuthToken: true
+          timeout: 60000
+
+resources:
+  - name: sme-uaa
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: xsuaa
+      service-plan: application
+      path: approuter/xs-security.json
+      config:
+        xsappname: sme-${space}
+        tenant-mode: dedicated

@@ -1,0 +1,22 @@
+<mvc:View controllerName="uim.sme.controller.Home" height="100%"
+	xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m">
+	<Page id="homePage" showHeader="false" class="sapUiContentPadding">
+		<MessageStrip text="{i18n>welcome} {session>/user/DisplayName}" type="Information" showIcon="true"
+			class="sapUiSmallMarginBottom"/>
+		<SearchField id="homeSearch" placeholder="{i18n>searchPlaceholder}" search=".onSearch" width="100%"
+			class="sapUiSmallMarginBottom"/>
+		<VBox id="groups" items="{home>/groups}">
+			<VBox class="sapUiSmallMarginBottom" visible="{home>visible}">
+				<Title text="{home>title}" level="H2" class="sapUiTinyMarginBottom"/>
+				<HBox wrap="Wrap" items="{path: 'home>tiles', templateShareable: false}">
+					<GenericTile header="{home>title}" subheader="{home>subtitle}" press=".onTile"
+						class="sapUiTinyMarginEnd sapUiTinyMarginBottom" frameType="OneByOne">
+						<TileContent>
+							<NumericContent value="{home>count}" icon="{home>icon}" withMargin="false" nullifyValue="false"/>
+						</TileContent>
+					</GenericTile>
+				</HBox>
+			</VBox>
+		</VBox>
+	</Page>
+</mvc:View>

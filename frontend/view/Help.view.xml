@@ -1,0 +1,20 @@
+<mvc:View controllerName="uim.sme.controller.Help" height="100%"
+	xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+	<Page id="helpPage" showHeader="false" class="sapUiContentPadding">
+		<SearchField id="helpFilter" value="{help>/filter}" liveChange=".onFilter" width="100%"
+			placeholder="{i18n>helpFilter}" class="sapUiSmallMarginBottom"/>
+		<VBox id="topics" items="{help>/visible}">
+			<Panel expandable="true" expanded="{help>expanded}" width="auto" class="sapUiTinyMarginBottom">
+				<headerToolbar>
+					<Toolbar style="Clear">
+						<core:Icon src="{help>icon}" class="sapUiTinyMarginEnd"/>
+						<Title text="{help>title}" level="H2"/>
+						<ToolbarSpacer/>
+						<Button text="{i18n>open}" type="Transparent" visible="{= !!${help>set}}" press=".onOpenSet"/>
+					</Toolbar>
+				</headerToolbar>
+				<FormattedText htmlText="{help>html}"/>
+			</Panel>
+		</VBox>
+	</Page>
+</mvc:View>

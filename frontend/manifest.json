@@ -1,0 +1,62 @@
+{
+  "_version": "1.65.0",
+  "sap.app": {
+    "id": "uim.sme",
+    "type": "application",
+    "i18n": "i18n/i18n.properties",
+    "title": "{{appTitle}}",
+    "description": "{{appDescription}}",
+    "applicationVersion": { "version": "1.0.0" },
+    "dataSources": {
+      "mainService": {
+        "uri": "odata/v4/sme/",
+        "type": "OData",
+        "settings": { "odataVersion": "4.0", "localUri": "localService/metadata.xml" }
+      }
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "deviceTypes": { "desktop": true, "tablet": true, "phone": true }
+  },
+  "sap.ui5": {
+    "rootView": { "viewName": "uim.sme.view.App", "type": "XML", "id": "app", "async": true },
+    "dependencies": {
+      "minUI5Version": "1.120.0",
+      "libs": { "sap.ui.core": {}, "sap.m": {}, "sap.f": {}, "sap.ui.layout": {} }
+    },
+    "contentDensities": { "compact": true, "cozy": true },
+    "models": {
+      "i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": { "bundleName": "uim.sme.i18n.i18n", "supportedLocales": ["", "de"], "fallbackLocale": "" }
+      }
+    },
+    "routing": {
+      "config": {
+        "routerClass": "sap.m.routing.Router",
+        "type": "View",
+        "viewType": "XML",
+        "path": "uim.sme.view",
+        "controlId": "pages",
+        "controlAggregation": "pages",
+        "async": true,
+        "bypassed": { "target": "home" }
+      },
+      "routes": [
+        { "pattern": "login:?query:", "name": "login", "target": "login" },
+        { "pattern": "", "name": "home", "target": "home" },
+        { "pattern": "manage/{entity}:?query:", "name": "list", "target": "list" },
+        { "pattern": "search:?query:", "name": "search", "target": "search" },
+        { "pattern": "help:?query:", "name": "help", "target": "help" }
+      ],
+      "targets": {
+        "login": { "id": "login", "name": "Login", "level": 0 },
+        "home": { "id": "home", "name": "Home", "level": 1 },
+        "list": { "id": "list", "name": "List", "level": 2 },
+        "search": { "id": "search", "name": "Search", "level": 2 },
+        "help": { "id": "help", "name": "Help", "level": 2 }
+      }
+    }
+  }
+}

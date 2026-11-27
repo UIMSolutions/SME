@@ -1,0 +1,33 @@
+{
+  "welcomeFile": "/index.html",
+  "authenticationMethod": "route",
+  "logout": { "logoutEndpoint": "/do/logout", "logoutPage": "/" },
+  "routes": [
+    {
+      "source": "^/healthz$",
+      "target": "/healthz",
+      "destination": "sme-backend",
+      "authenticationType": "none"
+    },
+    {
+      "source": "^/odata/auth/config$",
+      "target": "/odata/auth/config",
+      "destination": "sme-backend",
+      "authenticationType": "none"
+    },
+    {
+      "source": "^/odata/(.*)$",
+      "target": "/odata/$1",
+      "destination": "sme-backend",
+      "authenticationType": "xsuaa",
+      "csrfProtection": true
+    },
+    {
+      "source": "^/(.*)$",
+      "target": "$1",
+      "localDir": "resources",
+      "authenticationType": "xsuaa",
+      "cacheControl": "no-cache, no-store, must-revalidate"
+    }
+  ]
+}

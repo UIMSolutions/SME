@@ -1,0 +1,23 @@
+<mvc:View controllerName="uim.sme.controller.App" displayBlock="true" height="100%"
+	xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:f="sap.f">
+	<App id="app" busy="{appView>/busy}" busyIndicatorDelay="0">
+		<Page id="shellPage" showHeader="{session>/authenticated}" enableScrolling="false">
+			<customHeader>
+				<f:ShellBar id="shellBar" title="{i18n>appTitle}" secondTitle="{appView>/title}"
+					showNavButton="{appView>/showBack}" navButtonPressed=".onHome"
+					showSearch="true" searchButtonPressed=".onSearch"
+					avatarPressed=".onAvatar">
+					<f:additionalContent>
+						<Button id="helpShellButton" icon="sap-icon://sys-help" tooltip="{i18n>help}" type="Transparent"
+							press=".onHelp"/>
+					</f:additionalContent>
+					<f:profile>
+						<Avatar id="avatar" initials="{path: 'session>/user/DisplayName', formatter: '.formatter.initials'}"
+							tooltip="{session>/user/DisplayName}"/>
+					</f:profile>
+				</f:ShellBar>
+			</customHeader>
+			<NavContainer id="pages" height="100%"/>
+		</Page>
+	</App>
+</mvc:View>
