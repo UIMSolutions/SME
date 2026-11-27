@@ -52,6 +52,8 @@ private string entityTypeXml(T)()
             string type;
             static if (is(F == string[])) type = "Collection(Edm.String)";
             else static if (is(F == bool)) type = "Edm.Boolean";
+            else static if (is(F == int)) type = "Edm.Int32";
+            else static if (is(F == long)) type = "Edm.Int64";
             else static if (is(F == string) && field.length > 4 && field[$ - 4 .. $] == "Date") type = "Edm.Date";
             else static if (is(F == string) && isTemporal!field()) type = "Edm.DateTimeOffset";
             else type = "Edm.String";

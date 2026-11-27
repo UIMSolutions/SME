@@ -1,4 +1,4 @@
-/// Project: a time-boxed undertaking, optionally owned by a Referat.
+/// Project: a time-boxed undertaking with one or more measures (Maßnahmen) and a responsible expert.
 module uim.sme.domain.entities.project;
 
 import uim.sme.domain.enumerations.status;
@@ -15,5 +15,7 @@ struct Project
     ProjectStatus status = ProjectStatus.planned;
     string startDate; /// YYYY-MM-DD
     string endDate;   /// YYYY-MM-DD, not before startDate
-    @Ref("Referate") string referatId; /// optional n:1
+    @Required @Ref("Experts") string responsibleId;                    /// Verantwortlicher
+    @Ref("Referate") string referatId;                                 /// optional n:1
+    @Required @Exclusive @Ref("Massnahmen") string[] massnahmeIds;     /// 1..n, each measure in one project only
 }

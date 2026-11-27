@@ -62,8 +62,11 @@ F jsonToField(F)(Json j, string prop)
     }
     else static if (is(F : long))
     {
+        if (j.type == Json.Type.null_ || j.type == Json.Type.undefined) return 0;
+        if (j.type == Json.Type.float_ && j.get!double == cast(long) j.get!double) return (cast(long) j.get!double).to!F;
         if (j.type != Json.Type.int_) fail("an integer");
-        return j.get!long.to!F;
+        try return j.get!long.to!F;
+        catch (Exception) { fail("an integer in range"); assert(0); }
     }
     else static assert(false, "unsupported field type " ~ F.stringof);
 }

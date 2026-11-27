@@ -13,9 +13,15 @@ interface EntityUseCases(T)
     T create(Principal who, T entity);
     T update(Principal who, string id, T entity);
     void remove(Principal who, string id);
+
+    /// Import: creates the entity with its given id, or updates it if the id exists (empty id = new).
+    T upsert(Principal who, T entity);
+    /// Import dry run: checks all rules without saving. `pending` holds ids (per entity set) that the
+    /// same import will create, so references to them count as valid.
+    void verify(Principal who, T entity, const bool[string][string] pending);
 }
 
-/// All master-data use cases, in dependency order (referenced types first).
+/// All master-data use cases, in the order of `CatalogEntities` (referenced types first).
 struct Catalog
 {
     EntityUseCases!Referat referate;
@@ -24,9 +30,30 @@ struct Catalog
     EntityUseCases!ProductGroup productGroups;
     EntityUseCases!Product products;
     EntityUseCases!Expert experts;
-    EntityUseCases!Project projects;
-    EntityUseCases!Massnahme massnahmen;
     EntityUseCases!Usecase usecases;
+    EntityUseCases!Arbeitspaket arbeitspakete;
+    EntityUseCases!Massnahme massnahmen;
+    EntityUseCases!Project projects;
+    EntityUseCases!Idee ideen;
+    EntityUseCases!Loesungsbaustein loesungsbausteine;
+    EntityUseCases!Loesung loesungen;
+}
+
+static foreach (i, T; CatalogEntities)
+    static assert(is(typeof(Catalog.tupleof[i]) == EntityUseCases!T), "Catalog must follow CatalogEntities");
+
+/// Dashboard figures and analyses, computed from the current data.
+interface AnalyticsUseCases
+{
+    Dashboard dashboard(Principal who);
+}
+
+/// Export and import of all master data (users excluded).
+interface DataTransferUseCases
+{
+    CatalogData exportData(Principal who);
+    /// Checks every row first; applies only if all rows are valid and `dryRun` is false.
+    ImportReport importData(Principal who, CatalogData data, bool dryRun);
 }
 
 /// Full-text search across all master data.

@@ -74,6 +74,14 @@ void validateRules(const ref Project p)
         throw new ValidationException("EndDate must not be before StartDate", "EndDate");
 }
 
+void validateRules(const ref Arbeitspaket a)
+{
+    if (a.effortDays < 0) throw new ValidationException("EffortDays must not be negative", "EffortDays");
+    if (a.effortDays > 100_000) throw new ValidationException("EffortDays is implausibly large", "EffortDays");
+    if (a.startDate.length && a.dueDate.length && a.dueDate < a.startDate)
+        throw new ValidationException("DueDate must not be before StartDate", "DueDate");
+}
+
 void validateRules(const ref User u)
 {
     foreach (c; u.username)
@@ -94,8 +102,8 @@ void validatePassword(string password)
 string naturalKey(T)(const ref T e)
 {
     static if (is(T == Referat)) return e.code.toLower;
-    else static if (is(T == Usecase)) return e.title.toLower;
-    else static if (is(T == Massnahme)) return "";
+    else static if (is(T == Usecase) || is(T == Idee)) return e.title.toLower;
+    else static if (is(T == Massnahme) || is(T == Arbeitspaket)) return "";
     else static if (is(T == User)) return e.username.toLower;
     else static if (is(T == Expert)) return e.email.toLower; // optional; empty = not checked
     else static if (__traits(hasMember, T, "name")) return e.name.toLower;
@@ -152,6 +160,8 @@ unittest
 
     Project pr;
     pr.name = "X";
+    pr.responsibleId = "e";
+    pr.massnahmeIds = ["m"];
     pr.startDate = "2026-05-01";
     pr.endDate = "2026-04-01";
     assertThrown!ValidationException(validate(pr));

@@ -63,33 +63,70 @@ bool seedDemoData(Catalog c)
         Expert e; e.firstName = first; e.lastName = last; e.email = mail; e.referatId = referat; e.themeIds = themes;
         return c.experts.create(sys, e);
     }
-    ex("Anna", "Meier", "anna.meier@example.org", it3.id, [cloud.id, sec.id]);
-    ex("Lukas", "Wagner", "lukas.wagner@example.org", it1.id, [data.id]);
-    ex("Sofia", "Klein", "sofia.klein@example.org", it3.id, [cloud.id]);
-
-    Project pj(string name, ProjectStatus st, string start, string end, string referat)
-    {
-        Project p; p.name = name; p.status = st; p.startDate = start; p.endDate = end; p.referatId = referat;
-        return c.projects.create(sys, p);
-    }
-    auto mig = pj("Cloud-Migration Fachverfahren", ProjectStatus.active, "2026-01-15", "2027-06-30", it3.id);
-    auto sso = pj("Einheitliches Single Sign-on", ProjectStatus.planned, "2027-01-01", "", it1.id);
-
-    Massnahme ms(string title, MassnahmeStatus st, Priority prio, string due, string project)
-    {
-        Massnahme m; m.title = title; m.status = st; m.priority = prio; m.dueDate = due; m.projectId = project;
-        return c.massnahmen.create(sys, m);
-    }
-    ms("Lastest der Zielplattform", MassnahmeStatus.inProgress, Priority.high, "2026-12-15", mig.id);
-    ms("Datenschutz-Folgenabschätzung", MassnahmeStatus.open, Priority.medium, "2027-02-01", sso.id);
+    auto anna = ex("Anna", "Meier", "anna.meier@example.org", it3.id, [cloud.id, sec.id]);
+    auto lukas = ex("Lukas", "Wagner", "lukas.wagner@example.org", it1.id, [data.id]);
+    auto sofia = ex("Sofia", "Klein", "sofia.klein@example.org", it3.id, [cloud.id]);
 
     Usecase uc(string title, string d, string[] products)
     {
         Usecase u; u.title = title; u.description = d; u.productIds = products;
         return c.usecases.create(sys, u);
     }
-    uc("Fachdaten in der Cloud speichern", "Persistenz eines Fachverfahrens auf BTP", [hana.id, vibe.id]);
-    uc("Anmeldung mit Unternehmenskonto", "SSO für Web-Anwendungen", [kc.id, xs.id]);
-    uc("Auswertungen auf Bestandsdaten", "Analytische Abfragen", [pg16.id]);
+    auto ucStore = uc("Fachdaten in der Cloud speichern", "Persistenz eines Fachverfahrens auf BTP", [hana.id, vibe.id]);
+    auto ucSso = uc("Anmeldung mit Unternehmenskonto", "SSO für Web-Anwendungen", [kc.id, xs.id]);
+    auto ucReport = uc("Auswertungen auf Bestandsdaten", "Analytische Abfragen", [pg16.id]);
+
+    Arbeitspaket ap(string title, WorkStatus st, string start, string due, int effort, string resp)
+    {
+        Arbeitspaket a; a.title = title; a.status = st; a.startDate = start; a.dueDate = due; a.effortDays = effort; a.responsibleId = resp;
+        return c.arbeitspakete.create(sys, a);
+    }
+    auto ap1 = ap("Zielarchitektur dokumentieren", WorkStatus.done, "2026-01-15", "2026-03-31", 15, anna.id);
+    auto ap2 = ap("Datenmigration HANA", WorkStatus.inProgress, "2026-04-01", "2026-11-15", 40, sofia.id);
+    auto ap3 = ap("Lasttest durchführen", WorkStatus.open, "2026-11-01", "2026-12-15", 10, sofia.id);
+    auto ap4 = ap("Berichte migrieren", WorkStatus.open, "2027-01-01", "2027-03-31", 20, lukas.id);
+    auto ap5 = ap("IdP-Anbindung konzipieren", WorkStatus.open, "2027-01-01", "2027-02-28", 12, anna.id);
+    auto ap6 = ap("Datenschutz-Folgenabschätzung", WorkStatus.open, "2027-01-15", "2027-02-01", 5, lukas.id);
+
+    Massnahme ms(string title, WorkStatus st, Priority prio, string due, string resp, string[] pakete, string[] ucs)
+    {
+        Massnahme m; m.title = title; m.status = st; m.priority = prio; m.dueDate = due; m.responsibleId = resp;
+        m.arbeitspaketIds = pakete; m.usecaseIds = ucs;
+        return c.massnahmen.create(sys, m);
+    }
+    auto m1 = ms("Plattform bereitstellen", WorkStatus.inProgress, Priority.high, "2026-12-15", sofia.id, [ap1.id, ap2.id, ap3.id], [ucStore.id]);
+    auto m2 = ms("Berichtswesen umstellen", WorkStatus.open, Priority.medium, "2027-03-31", lukas.id, [ap4.id], [ucReport.id]);
+    auto m3 = ms("Single Sign-on einführen", WorkStatus.open, Priority.high, "2027-06-30", anna.id, [ap5.id, ap6.id], [ucSso.id]);
+
+    Project pj(string name, ProjectStatus st, string start, string end, string referat, string resp, string[] ms_)
+    {
+        Project p; p.name = name; p.status = st; p.startDate = start; p.endDate = end; p.referatId = referat;
+        p.responsibleId = resp; p.massnahmeIds = ms_;
+        return c.projects.create(sys, p);
+    }
+    pj("Cloud-Migration Fachverfahren", ProjectStatus.active, "2026-01-15", "2027-06-30", it3.id, anna.id, [m1.id, m2.id]);
+    pj("Einheitliches Single Sign-on", ProjectStatus.planned, "2027-01-01", "", it1.id, anna.id, [m3.id]);
+
+    Idee idea(string title, string benefit, IdeaStatus st, string submitter, string[] themes_)
+    {
+        Idee i; i.title = title; i.benefit = benefit; i.status = st; i.submitterId = submitter; i.themeIds = themes_;
+        return c.ideen.create(sys, i);
+    }
+    auto i1 = idea("Self-Service-Datenbanken", "Schnellere Bereitstellung für Fachverfahren", IdeaStatus.accepted, sofia.id, [cloud.id, data.id]);
+    idea("KI-gestützte Suche im Katalog", "Experten schneller finden", IdeaStatus.evaluating, lukas.id, [data.id]);
+    idea("Passwortlose Anmeldung", "Weniger Kennwort-Rücksetzungen", IdeaStatus.submitted, anna.id, [sec.id]);
+
+    Loesungsbaustein lb(string name, BausteinKind kind, string[] products_)
+    {
+        Loesungsbaustein b; b.name = name; b.kind = kind; b.productIds = products_;
+        return c.loesungsbausteine.create(sys, b);
+    }
+    auto b1 = lb("Managed PostgreSQL", BausteinKind.service, [pg16.id]);
+    auto b2 = lb("Provisionierungs-API", BausteinKind.integration, [vibe.id]);
+    lb("Zentraler Identity Provider", BausteinKind.service, [kc.id]);
+
+    Loesung l; l.name = "Datenbank-Self-Service"; l.status = SolutionStatus.approved; l.responsibleId = sofia.id;
+    l.bausteinIds = [b1.id, b2.id]; l.ideeIds = [i1.id]; l.usecaseIds = [ucStore.id];
+    c.loesungen.create(sys, l);
     return true;
 }

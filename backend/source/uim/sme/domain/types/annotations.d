@@ -11,6 +11,10 @@ struct MaxLength { size_t value; }
 /// Field holds the id (or ids, for `string[]`) of an entity of the named entity set.
 struct Ref { string entitySet; }
 
+/// On a `string[]` reference: an id may appear in this field of only one entity, i.e. the
+/// referenced entity belongs to exactly one parent (composition, 1:n).
+struct Exclusive {}
+
 /// Field is maintained by the system and cannot be written by clients.
 struct ReadOnly {}
 

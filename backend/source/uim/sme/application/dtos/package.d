@@ -46,6 +46,109 @@ struct SearchHit
     int score;         /// higher = better
 }
 
+import std.meta : staticMap;
+import std.typecons : Tuple;
+
+private alias ArrayOf(T) = T[];
+/// One array per entity type, in the order of `CatalogEntities` (index i holds CatalogEntities[i][]).
+alias CatalogData = Tuple!(staticMap!(ArrayOf, CatalogEntities));
+
+struct ImportResult
+{
+    string entitySet;
+    size_t row;      /// 1-based position within its entity set
+    string id;
+    string label;
+    string action;   /// "create", "update" or "error"
+    string message;  /// error text
+    string field;    /// OData property of the error, if known
+}
+
+struct ImportReport
+{
+    bool dryRun;
+    bool applied;    /// true if the data has been written
+    size_t created, updated, failed;
+    ImportResult[] results;
+}
+
+struct KeyCount
+{
+    string key;
+    long count;
+}
+
+struct OverdueItem
+{
+    string entitySet;
+    string id;
+    string label;
+    string dueDate;
+    long daysOverdue;
+    string responsible;
+}
+
+struct Workload
+{
+    string expertId;
+    string name;
+    long projects, massnahmen, arbeitspakete, openArbeitspakete;
+    long effortDays, openEffortDays;
+}
+
+struct ProjectProgress
+{
+    string id;
+    string name;
+    string status;
+    string responsible;
+    long massnahmen, arbeitspakete, doneArbeitspakete;
+    long effortDays, doneEffortDays;
+    long percent;    /// done effort / total effort (or done packages / packages without effort)
+    long overdue;    /// overdue measures + packages
+}
+
+struct ProductUsage
+{
+    string id;
+    string name;
+    string productGroup;
+    long platforms, usecases, massnahmen, loesungsbausteine, loesungen;
+}
+
+struct Finding
+{
+    string severity; /// "warning" or "info"
+    string entitySet;
+    string id;
+    string label;
+    string rule;     /// stable key, e.g. "productUnused"
+}
+
+struct Kpis
+{
+    long projectsOpen, massnahmenOpen, arbeitspaketeOpen, overdue;
+    long effortDays, openEffortDays, ideasOpen, solutionsInUse, findings;
+}
+
+struct Dashboard
+{
+    string today;
+    Kpis kpis;
+    KeyCount[] counts;              /// entities per entity set
+    KeyCount[] projectStatus;
+    KeyCount[] massnahmeStatus;
+    KeyCount[] arbeitspaketStatus;
+    KeyCount[] ideaStatus;
+    KeyCount[] solutionStatus;
+    KeyCount[] themeCoverage;       /// experts per theme
+    ProjectProgress[] projects;
+    Workload[] workload;
+    OverdueItem[] overdue;
+    ProductUsage[] productUsage;
+    Finding[] findings;
+}
+
 struct NewUser
 {
     string username;

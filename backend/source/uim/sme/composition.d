@@ -13,6 +13,8 @@ import uim.sme.application.services.referenceintegrity;
 import uim.sme.application.usecases.authservice;
 import uim.sme.application.usecases.entityservice;
 import uim.sme.application.usecases.searchservice;
+import uim.sme.application.usecases.analyticsservice;
+import uim.sme.application.usecases.datatransferservice;
 import uim.sme.domain;
 import uim.sme.infrastructure.clients.system;
 import uim.sme.infrastructure.configuration;
@@ -22,6 +24,8 @@ import uim.sme.persistence.storages.tokenrevocation;
 import uim.sme.ports;
 import uim.sme.presentation.http.authcontroller;
 import uim.sme.presentation.http.healthcontroller;
+import uim.sme.presentation.http.analyticscontroller;
+import uim.sme.presentation.http.datatransfercontroller;
 import uim.sme.presentation.odata.controller;
 
 final class Application
@@ -30,6 +34,8 @@ final class Application
     AuthService auth;
     Catalog catalog;
     SearchService search;
+    AnalyticsService analytics;
+    DataTransferService transfer;
     private ODataController odata;
     private void delegate()[] closers;
 
@@ -47,8 +53,8 @@ final class Application
             closers ~= &repo.close;
             return new EntityService!T(repo, integrity, ids, clock);
         }
-        catalog = Catalog(wire!Referat, wire!Theme, wire!Platform, wire!ProductGroup, wire!Product,
-            wire!Expert, wire!Project, wire!Massnahme, wire!Usecase);
+        static foreach (i, T; CatalogEntities)
+            catalog.tupleof[i] = wire!T;
 
         // --- security
         immutable(ubyte)[][] secrets;
@@ -75,6 +81,8 @@ final class Application
 
         // --- OData adapter
         search = new SearchService(catalog);
+        analytics = new AnalyticsService(catalog, clock);
+        transfer = new DataTransferService(catalog, ids);
         odata = new ODataController(auth, search, config.corsOrigin);
         static foreach (i, _; Catalog.tupleof)
             odata.addSet(catalog.tupleof[i]);
@@ -101,6 +109,8 @@ final class Application
         new HealthController().register(r);
         new AuthController(auth, config.localLoginEnabled, config.xsuaaEnabled, config.corsOrigin).register(r);
         odata.register(r);
+        new AnalyticsController(auth, analytics, config.corsOrigin).register(r);
+        new DataTransferController(auth, transfer, config.corsOrigin).register(r);
         if (config.frontendDir.length && exists(config.frontendDir))
         {
             auto fs = new HTTPFileServerSettings;
@@ -116,7 +126,7 @@ final class Application
         auto s = new HTTPServerSettings;
         s.port = config.port;
         s.bindAddresses = [config.bind];
-        s.maxRequestSize = 1024 * 1024;
+        s.maxRequestSize = DataTransferController.maxImportBytes + 1024 * 1024; // imports
         s.serverString = "sme";
         return s;
     }

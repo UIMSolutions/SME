@@ -11,12 +11,14 @@ import uim.sme.ports.repositories;
 final class ReferenceIntegrity
 {
     private bool delegate(string id)[string] existsIn;
+    private string delegate(string id)[string] labelIn;
     private string[] delegate(string entitySet, string id)[] usageFinders;
 
     /// Makes T known as reference target and as referencing type.
     void register(T)(Repository!T repo)
     {
         existsIn[T.entitySet] = (string id) { T x; return repo.find(id, x); };
+        labelIn[T.entitySet] = (string id) { T x; return repo.find(id, x) ? labelOf(x) : id; };
         usageFinders ~= (string set, string id) {
             string[] hits;
             foreach (e; repo.all())
@@ -38,8 +40,15 @@ final class ReferenceIntegrity
         };
     }
 
-    /// Throws ValidationException if a referenced entity does not exist.
-    void checkReferences(T)(const ref T e)
+    /// Display label of an entity of any registered set (the id if unknown).
+    string label(string entitySet, string id)
+    {
+        if (auto f = entitySet in labelIn) return (*f)(id);
+        return id;
+    }
+
+    /// Throws ValidationException if a referenced entity does not exist (neither stored nor in `pending`).
+    void checkReferences(T)(const ref T e, const bool[string][string] pending = null)
     {
         static foreach (i, F; typeof(T.tupleof))
             static if (hasUDA!(T.tupleof[i], Ref))
@@ -50,8 +59,9 @@ final class ReferenceIntegrity
                 assert(exists, "entity set " ~ set ~ " is not registered");
                 static if (is(F == string[])) auto ids = e.tupleof[i];
                 else auto ids = e.tupleof[i].length ? [e.tupleof[i]] : null;
+                auto batch = set in pending;
                 foreach (id; ids)
-                    if (!(*exists)(id))
+                    if (!(*exists)(id) && !(batch && id in *batch))
                         throw new ValidationException(prop ~ " references an unknown entry of " ~ set ~ " ('" ~ id ~ "')", prop);
             }}
     }
